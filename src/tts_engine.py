@@ -217,7 +217,10 @@ async def synthesize_segment(
     for attempt in range(1, retries + 1):
         try:
             if provider == "edge":
-                await _synth_edge(spoken, out_mp3, voice=voice, rate=rate, pitch=pitch, volume=volume)
+                await asyncio.wait_for(
+                    _synth_edge(spoken, out_mp3, voice=voice, rate=rate, pitch=pitch, volume=volume),
+                    timeout=45.0,
+                )
             elif provider == "minimax":
                 await _synth_minimax(spoken, out_mp3, tts_cfg, voice=voice)
             elif provider == "volcengine":
