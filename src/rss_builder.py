@@ -92,29 +92,30 @@ def build_rss_feed(
     config: dict[str, Any],
     base_url_override: str | None = None,
 ) -> Path:
-    """生成标准 Apple Podcasts 兼容 RSS 文件 output/feed.xml。"""
+    """生成严格符合 Apple Podcasts 官方校验标准的 feed.xml 与 feed.rss（同时提供 application/rss+xml）。"""
     st = config["station"]
     base_url = (base_url_override or st.get("base_url", "http://127.0.0.1:8765")).rstrip("/")
+    site_link = f"{base_url}/"
     cover_url = f"{base_url}/cover.png"
 
     ITUNES_NS = "http://www.itunes.com/dtds/podcast-1.0.dtd"
     ATOM_NS = "http://www.w3.org/2005/Atom"
-    PSC_NS = "http://podlove.org/simple-chapters"
+    CONTENT_NS = "http://purl.org/rss/1.0/modules/content/"
 
     ET.register_namespace("itunes", ITUNES_NS)
     ET.register_namespace("atom", ATOM_NS)
-    ET.register_namespace("psc", PSC_NS)
+    ET.register_namespace("content", CONTENT_NS)
 
     rss = ET.Element("rss", {"version": "2.0"})
     channel = ET.SubElement(rss, "channel")
 
     ET.SubElement(channel, "title").text = st["name"]
-    ET.SubElement(channel, "link").text = base_url
-    ET.SubElement(channel, "language").text = st.get("language", "zh-cn")
+    ET.SubElement(channel, "link").text = site_link
+    ET.SubElement(channel, "language").text = "zh-CN"
     ET.SubElement(channel, "description").text = st.get("tagline", st["name"])
-    ET.SubElement(channel, "lastBuildDate").text = format_datetime(datetime.now(timezone.utc))
+    ET.SubElement(channel, "lastBuildDate").text = format_datetime(datetime.now(timezone.utc), usegmt=True)
     ET.SubElement(channel, f"{{{ATOM_NS}}}link", {
-        "href": f"{base_url}/feed.xml",
+        "href": f"{base_url}/feed.rss",
         "rel": "self",
         "type": "application/rss+xml",
     })
@@ -134,7 +135,7 @@ def build_rss_feed(
     img = ET.SubElement(channel, "image")
     ET.SubElement(img, "url").text = cover_url
     ET.SubElement(img, "title").text = st["name"]
-    ET.SubElement(img, "link").text = base_url
+    ET.SubElement(img, "link").text = site_link
 
     for ep in episodes:
         item = ET.SubElement(channel, "item")
@@ -149,38 +150,35 @@ def build_rss_feed(
 
         ET.SubElement(item, "title").text = ep["title"]
         ET.SubElement(item, "description").text = full_desc
+        ET.SubElement(item, f"{{{CONTENT_NS}}}encoded").text = full_desc
         ET.SubElement(item, "guid", {"isPermaLink": "false"}).text = ep["episode_id"]
 
         try:
-            pub_dt = datetime.fromisoformat(ep["pub_iso"])
+            pub_dt = datetime.fromisoformat(ep["pub_iso"]).astimezone(timezone.utc)
         except Exception:
             pub_dt = datetime.now(timezone.utc)
-        ET.SubElement(item, "pubDate").text = format_datetime(pub_dt)
+        ET.SubElement(item, "pubDate").text = format_datetime(pub_dt, usegmt=True)
 
         ET.SubElement(item, "enclosure", {
             "url": ep_url,
             "length": str(ep.get("file_size_bytes", 0)),
             "type": "audio/mpeg",
         })
-        ET.SubElement(item, f"{{{ITUNES_NS}}}duration").text = _format_duration_hhmmss(
-            ep.get("duration_seconds", 0)
-        )
+        # Apple Podcasts 官方规范推荐使用纯整数秒数
+        ET.SubElement(item, f"{{{ITUNES_NS}}}duration").text = str(max(1, int(round(ep.get("duration_seconds", 0)))))
         ET.SubElement(item, f"{{{ITUNES_NS}}}explicit").text = "false"
+        ET.SubElement(item, f"{{{ITUNES_NS}}}episodeType").text = "full"
         ET.SubElement(item, f"{{{ITUNES_NS}}}image", {"href": cover_url})
 
-        if ep.get("chapters"):
-            psc = ET.SubElement(item, f"{{{PSC_NS}}}chapters", {"version": "1.2"})
-            for ch in ep["chapters"]:
-                ET.SubElement(psc, f"{{{PSC_NS}}}chapter", {
-                    "start": _format_ms_timestamp(ch["start_ms"]),
-                    "title": ch["title"],
-                })
-
     ET.indent(rss, space="  ")
-    feed_path = output_dir / "feed.xml"
-    tree = ET.ElementTree(rss)
-    tree.write(feed_path, encoding="utf-8", xml_declaration=True)
-    return feed_path
+    xml_body = ET.tostring(rss, encoding="unicode")
+    full_xml = '<?xml version="1.0" encoding="UTF-8"?>\n' + xml_body + "\n"
+
+    feed_xml_path = output_dir / "feed.xml"
+    feed_rss_path = output_dir / "feed.rss"
+    feed_xml_path.write_text(full_xml, encoding="utf-8")
+    feed_rss_path.write_text(full_xml, encoding="utf-8")
+    return feed_xml_path
 
 
 def build_preview_html(
@@ -188,9 +186,13 @@ def build_preview_html(
     episodes: list[dict[str, Any]],
     voice_samples: list[dict[str, Any]],
     config: dict[str, Any],
+    base_url_override: str | None = None,
 ) -> Path:
-    """生成深色 CarPlay 风格的本地试听台页面 output/index.html，支持章节一键跳转与音色对比。"""
+    """生成深色 CarPlay 风格的本地试听台页面 output/index.html，支持章节一键跳转、音色对比与一键唤起 Apple 播客。"""
     st = config["station"]
+    base_url = (base_url_override or st.get("base_url", "http://127.0.0.1:8765")).rstrip("/")
+    rss_https = f"{base_url}/feed.rss"
+    podcast_scheme = rss_https.replace("https://", "podcast://").replace("http://", "podcast://")
     ep_cards = []
     for idx, ep in enumerate(episodes):
         dur = _format_duration_hhmmss(ep.get("duration_seconds", 0))
@@ -307,7 +309,10 @@ def build_preview_html(
         <div class="tag">{html.escape(st.get('english_name', 'DRIVE NEWS FM'))} · CARPLAY EDITION</div>
         <h1>{html.escape(st['name'])}</h1>
       </div>
-      <div style="color: var(--muted); font-size: 13px;">RSS 订阅文件：<code>feed.xml</code></div>
+      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+        <a href="{html.escape(podcast_scheme)}" style="background:var(--gold); color:#0b1220; text-decoration:none; font-weight:700; font-size:13px; padding:9px 14px; border-radius:10px;">一键在 Apple 播客中订阅</a>
+        <a href="feed.rss" style="background:var(--accent); color:var(--text); text-decoration:none; font-size:13px; padding:9px 12px; border-radius:10px; border:1px solid #2a3e66;">查看 RSS 源 (feed.rss)</a>
+      </div>
     </header>
     {samples_section}
     {''.join(ep_cards)}

@@ -250,7 +250,9 @@ def rebuild_feed_and_preview(config: dict[str, Any], base_url_override: str | No
         else []
     )
     feed_path = build_rss_feed(OUTPUT_DIR, episodes, config, base_url_override=effective_url)
-    html_path = build_preview_html(OUTPUT_DIR, episodes, voice_samples, config)
+    html_path = build_preview_html(
+        OUTPUT_DIR, episodes, voice_samples, config, base_url_override=effective_url
+    )
     return feed_path, html_path
 
 
