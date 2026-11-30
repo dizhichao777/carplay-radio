@@ -2,7 +2,7 @@
 #
 # 节目排期（全部北京时间）：
 # - 每天 06:30          : 15 分钟每日新闻早报 (daily)
-# - 每周日 19:00        : 1 小时本周深度复盘 (weekly)
+# - 每周五 12:00        : 1 小时本周深度复盘 (weekly)
 # - 每周二 / 四 / 六 17:30 : 热点专题深度报道 (special，每周 3 期)
 #
 # 架构特点：
@@ -16,8 +16,8 @@ on:
   schedule:
     # 每天北京时间 06:30（UTC 22:30）-> 15 分钟每日新闻早报
     - cron: "30 22 * * *"
-    # 每周日北京时间 19:00（UTC 11:00）-> 1 小时本周深度汇总分析
-    - cron: "0 11 * * 0"
+    # 每周五北京时间 12:00（UTC 04:00）-> 1 小时本周深度汇总分析
+    - cron: "0 4 * * 5"
     # 每周二、周四、周六北京时间 17:30（UTC 09:30）-> 热点专题报道（每周 3 期）
     - cron: "30 9 * * 2,4,6"
   workflow_dispatch:
@@ -83,7 +83,7 @@ jobs:
         run: |
           SHOW_TYPE="${{ github.event.inputs.show_type }}"
           if [ -z "$SHOW_TYPE" ]; then
-            if [ "${{ github.event.schedule }}" = "0 11 * * 0" ]; then
+            if [ "${{ github.event.schedule }}" = "0 4 * * 5" ]; then
               SHOW_TYPE="weekly"
             elif [ "${{ github.event.schedule }}" = "30 9 * * 2,4,6" ]; then
               SHOW_TYPE="special"
