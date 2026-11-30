@@ -1,0 +1,136 @@
+# 私人车载新闻广播电台配置文件
+station:
+  name: "行途新闻广播"
+  english_name: "DRIVE NEWS FM"
+  tagline: "每日十五分钟，在路上听懂中国与世界"
+  author: "行途新闻广播"
+  email: "radio@example.com"
+  language: "zh-cn"
+  # 上线云端(如 GitHub Pages / Cloudflare R2)后改为你的真实 HTTPS 地址
+  base_url: "http://127.0.0.1:8765"
+
+# 播音员语音配置
+# 可选引擎 provider:
+# - edge       : 零成本免费（免 API Key）
+# - minimax    : MiniMax Speech-02/2.5 HD（中文“真人温度与微呼吸感”顶配推荐）
+# - volcengine : 火山引擎豆包大模型语音（专业新闻/磁性电台男声极度拟真）
+# - fish       : Fish Audio（支持海量真人广播主播音色与声音克隆）
+# - openai_compat : 本地 RTX 3060 部署的 CosyVoice2/IndexTTS 或任意 OpenAI 兼容语音服务
+tts:
+  provider: "edge"
+  # Edge 免费精选女主播推荐（均已自动匹配女声专属 230Hz 温暖话筒与齿音柔化）：
+  # - zh-CN-XiaoxiaoNeural  (晓晓：温润沉稳新闻女主播，推荐搭配 rate="-2%", pitch="-3Hz")
+  # - zh-CN-XiaoyiNeural    (晓伊：都市交通广播活力女声，推荐搭配 rate="-2%", pitch="-4Hz")
+  # - zh-TW-HsiaoYuNeural   (晓雨：大气温婉知性电台女声，推荐搭配 rate="-1%", pitch="-2Hz")
+  # - zh-TW-HsiaoChenNeural (晓臻：柔声调频陪伴女主播，推荐搭配 rate="-2%", pitch="-1Hz")
+  # 男主播备选：zh-CN-YunjianNeural (云健) / zh-CN-YunyangNeural (云扬)
+  voice: "zh-CN-XiaoxiaoNeural"
+  rate: "-2%"       # 略微放慢，从容舒展更有电台女主播温度
+  pitch: "-3Hz"     # 微微压低一点声线，更沉稳大气、告别尖细机械感
+  volume: "+0%"
+  headline_rate: "+0%"
+
+  # 高配真人语音参数（切换上方 provider 并配置对应环境变量即可一键生效）
+  minimax:
+    api_base: "https://api.minimaxi.com/v1/t2a_v2"
+    api_key_env: "MINIMAX_API_KEY"
+    group_id_env: "MINIMAX_GROUP_ID"
+    model: "speech-02-hd"
+    voice_id: "male-qn-jingying"   # 也可换成 Chinese (Mandarin)_Radio_Host 等电台音色
+    speed: 0.98
+    pitch: 0
+  volcengine:
+    endpoint: "https://openspeech.bytedance.com/api/v1/tts"
+    app_id_env: "VOLC_APP_ID"
+    token_env: "VOLC_ACCESS_TOKEN"
+    cluster: "volcano_tts"
+    voice_type: "zh_male_xinwen_mars_bigtts"  # 或 zh_male_chunhou_mars_bigtts（磁性温厚）
+    speed_ratio: 0.98
+  fish:
+    endpoint: "https://api.fish.audio/v1/tts"
+    api_key_env: "FISH_API_KEY"
+    model: "s1"
+    reference_id: ""
+  openai_compat:
+    api_base: "http://127.0.0.1:8000/v1"
+    api_key_env: "RADIO_TTS_API_KEY"
+    model: "cosyvoice2"
+    voice: "broadcast_male"
+    speed: 1.0
+
+# 车载音频母带与广播音效配置（针对丰田荣放等车厢声学与 CarPlay 调校）
+audio:
+  sample_rate: 44100
+  bitrate: "128k"             # 128kbps 44.1kHz 立体声：车载语音广播音质无损听感且蜂窝网络秒播，15分钟约14MB
+  target_lufs: -16.0          # 播客与车载广播黄金响度
+  true_peak: -1.5
+  enable_car_eq: true         # 开启车载人声母带链
+  warm_mic_profile: true      # 开启女声 230Hz 温暖话筒曲线 + 6800Hz 齿音柔化
+  enable_room_tone: true      # 注入极微弱演播室空气底色，消除句间真空断电冷感
+  enable_jingles: true        # 开启新闻报时片头、板块片花、条目轻提示音、收尾音乐
+  intro_bed_duck_db: -18.0    # 主播念开场白时片头铺底音乐压低分贝数
+  item_pause_ms: 460          # 同板块不同新闻之间的自然呼吸停顿
+  section_pause_ms: 700       # 不同板块切换的停顿
+  paragraph_pause_ms: 340     # 同条新闻内段落之间的呼吸停顿
+  retention_max_episodes: 30  # 云端/本地滚动保留最新 30 期节目，永久控制仓库体积不膨胀
+
+# 三大节目形态参数（按云扬播音实测约 290-305 字/分钟含片花停顿精准标定）
+shows:
+  daily:
+    title_prefix: "行途新闻早报"
+    target_minutes: 15
+    target_chars: 4200
+    max_items_per_category: 5
+  weekly:
+    title_prefix: "一周深度复盘"
+    target_minutes: 60
+    target_chars: 17000
+    lookback_days: 7
+  special:
+    title_prefix: "热点专题报道"
+    target_minutes: 15
+    target_chars: 4200
+
+# 可选：接入任意 OpenAI 兼容大模型 API（如 DeepSeek / 豆包 / 通义千问 / Gemini / OpenAI）
+# 留空时自动使用零成本本地新闻编排模式，或直接渲染精编播音脚本
+llm:
+  enabled: false
+  api_base: "https://api.deepseek.com/v1"
+  api_key_env: "RADIO_LLM_API_KEY"
+  model: "deepseek-chat"
+  temperature: 0.4
+
+# 实时新闻源（支持国内外常用 RSS，抓取时自动并发、去重与时效过滤）
+feeds:
+  domestic:
+    label: "国内要闻"
+    intro_line: "首先进入国内时政与社会要闻。"
+    sources:
+      - name: "中新网·国内"
+        url: "https://www.chinanews.com.cn/rss/china.xml"
+      - name: "中新网·社会"
+        url: "https://www.chinanews.com.cn/rss/society.xml"
+      - name: "中新网·财经"
+        url: "https://www.chinanews.com.cn/rss/finance.xml"
+  international:
+    label: "国际风云"
+    intro_line: "接下来关注国际局势与全球要闻。"
+    sources:
+      - name: "中新网·国际"
+        url: "https://www.chinanews.com.cn/rss/world.xml"
+      - name: "BBC中文"
+        url: "https://feeds.bbci.co.uk/zhongwen/simp/rss.xml"
+      - name: "纽约时报中文"
+        url: "https://cn.nytimes.com/rss/"
+  tech:
+    label: "科技与AI前沿"
+    intro_line: "最后带您浏览科技、数码与人工智能前沿动态。"
+    sources:
+      - name: "IT之家"
+        url: "https://www.ithome.com/rss/"
+      - name: "少数派"
+        url: "https://sspai.com/feed"
+      - name: "爱范儿"
+        url: "https://www.ifanr.com/feed"
+      - name: "Solidot"
+        url: "https://www.solidot.org/index.rss"

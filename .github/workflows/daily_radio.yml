@@ -1,0 +1,121 @@
+# 行途新闻广播 · 永久免费云端全自动生成与 GitHub Pages 播客托管工作流
+#
+# 节目排期（全部北京时间）：
+# - 每天 06:30          : 15 分钟每日新闻早报 (daily)
+# - 每周日 19:00        : 1 小时本周深度复盘 (weekly)
+# - 每周二 / 四 / 六 17:30 : 热点专题深度报道 (special，每周 3 期)
+#
+# 架构特点：
+# - main 分支仅保留轻量代码与文本新闻归档（永远 < 5MB）
+# - gh-pages 分支采用单提交滚动发布（保留最新 30 期 MP3 + feed.xml + cover.png），永不历史膨胀
+# - GitHub Pages 原生提供官方 HTTPS + HTTP Range/206，iPhone Apple 播客与丰田荣放 CarPlay 无缝订阅！
+
+name: Build & Publish CarPlay Radio
+
+on:
+  schedule:
+    # 每天北京时间 06:30（UTC 22:30）-> 15 分钟每日新闻早报
+    - cron: "30 22 * * *"
+    # 每周日北京时间 19:00（UTC 11:00）-> 1 小时本周深度汇总分析
+    - cron: "0 11 * * 0"
+    # 每周二、周四、周六北京时间 17:30（UTC 09:30）-> 热点专题报道（每周 3 期）
+    - cron: "30 9 * * 2,4,6"
+  workflow_dispatch:
+    inputs:
+      show_type:
+        description: "节目类型 (daily / weekly / special)"
+        required: true
+        default: "daily"
+        type: choice
+        options:
+          - daily
+          - weekly
+          - special
+      topic:
+        description: "专题主题（选 special 时可自填，留空自动挑选本周最热焦点）"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: carplay-radio-publish
+  cancel-in-progress: false
+
+jobs:
+  produce-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Restore rolling episodes from gh-pages (if exists)
+        run: |
+          if git ls-remote --exit-code --heads origin gh-pages >/dev/null 2>&1; then
+            git fetch origin gh-pages --depth=1
+            mkdir -p /tmp/prev_pages
+            git archive origin/gh-pages | tar -x -C /tmp/prev_pages
+            mkdir -p output/episodes
+            cp -f /tmp/prev_pages/episodes/*.mp3 output/episodes/ 2>/dev/null || true
+            cp -f /tmp/prev_pages/episodes/*.meta.json output/episodes/ 2>/dev/null || true
+            cp -f /tmp/prev_pages/cover.png output/ 2>/dev/null || true
+            echo "Restored existing episodes from gh-pages."
+          else
+            echo "First publish: gh-pages branch does not exist yet."
+          fi
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install --no-cache-dir -r requirements.txt
+
+      - name: Generate broadcast episode with Xiaoxiao
+        env:
+          TZ: Asia/Shanghai
+          RADIO_LLM_API_KEY: ${{ secrets.RADIO_LLM_API_KEY }}
+          RADIO_BASE_URL: "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
+        run: |
+          SHOW_TYPE="${{ github.event.inputs.show_type }}"
+          if [ -z "$SHOW_TYPE" ]; then
+            if [ "${{ github.event.schedule }}" = "0 11 * * 0" ]; then
+              SHOW_TYPE="weekly"
+            elif [ "${{ github.event.schedule }}" = "30 9 * * 2,4,6" ]; then
+              SHOW_TYPE="special"
+            else
+              SHOW_TYPE="daily"
+            fi
+          fi
+          TOPIC="${{ github.event.inputs.topic }}"
+          echo "Generating show_type=${SHOW_TYPE}, base_url=${RADIO_BASE_URL}"
+          if [ "$SHOW_TYPE" = "special" ] && [ -n "$TOPIC" ]; then
+            python -u main.py generate --type "$SHOW_TYPE" --topic "$TOPIC" --base-url "$RADIO_BASE_URL"
+          else
+            python -u main.py generate --type "$SHOW_TYPE" --base-url "$RADIO_BASE_URL"
+          fi
+
+      - name: Save lightweight news archive back to main
+        run: |
+          git config user.name "carplay-radio-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data/archive/ data/scripts/
+          git diff --staged --quiet || (git commit -m "chore(archive): save $(TZ=Asia/Shanghai date +%Y-%m-%d) news archive" && git push origin HEAD:main)
+
+      - name: Publish rolling podcast feed to orphan gh-pages branch (zero history bloat)
+        run: |
+          rm -rf /tmp/publish_site
+          mkdir -p /tmp/publish_site
+          cp -r output/* /tmp/publish_site/
+          touch /tmp/publish_site/.nojekyll
+          cd /tmp/publish_site
+          git init -b gh-pages
+          git config user.name "carplay-radio-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add -A
+          git commit -m "chore(radio): publish $(TZ=Asia/Shanghai date +'%Y-%m-%d %H:%M') feed"
+          git push --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" gh-pages:gh-pages
