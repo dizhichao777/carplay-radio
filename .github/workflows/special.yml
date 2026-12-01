@@ -1,0 +1,35 @@
+# 每周二 / 四 / 六《热点专题报道》（每周 3 期）
+# 避开半点拥堵，定在北京时间 17:13（UTC 09:13），下班回家前稳稳到位；也支持随时手动输入主题点播
+
+name: 热点专题报道 (Special Tue/Thu/Sat 17:13)
+
+on:
+  schedule:
+    - cron: "13 9 * * 2,4,6"
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "专题主题（留空则自动挑选近期最热焦点）"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: carplay-radio-publish
+  cancel-in-progress: false
+
+jobs:
+  special-broadcast:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: ./.github/actions/publish-radio
+        with:
+          show_type: special
+          topic: ${{ github.event.inputs.topic }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          llm_api_key: ${{ secrets.RADIO_LLM_API_KEY }}

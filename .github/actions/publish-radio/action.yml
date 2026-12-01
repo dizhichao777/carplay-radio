@@ -1,0 +1,89 @@
+name: "Generate and Publish CarPlay Radio Episode"
+description: "恢复滚动播客历史、使用晓晓生成指定体裁节目并无膨胀发布到 gh-pages"
+
+inputs:
+  show_type:
+    description: "daily | weekly | special"
+    required: true
+  topic:
+    description: "专题主题（可选）"
+    required: false
+    default: ""
+  github_token:
+    description: "GitHub Token"
+    required: true
+  llm_api_key:
+    description: "可选大模型 API Key"
+    required: false
+    default: ""
+
+runs:
+  using: "composite"
+  steps:
+    - name: Restore rolling episodes from gh-pages (if exists)
+      shell: bash
+      run: |
+        if git ls-remote --exit-code --heads origin gh-pages >/dev/null 2>&1; then
+          git fetch origin gh-pages --depth=1
+          mkdir -p /tmp/prev_pages
+          git archive origin/gh-pages | tar -x -C /tmp/prev_pages
+          mkdir -p output/episodes
+          cp -f /tmp/prev_pages/episodes/*.mp3 output/episodes/ 2>/dev/null || true
+          cp -f /tmp/prev_pages/episodes/*.meta.json output/episodes/ 2>/dev/null || true
+          cp -f /tmp/prev_pages/cover.png output/ 2>/dev/null || true
+          echo "Restored existing episodes from gh-pages."
+        else
+          echo "First publish: gh-pages branch does not exist yet."
+        fi
+
+    - name: Setup Python 3.12
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: Install dependencies
+      shell: bash
+      run: pip install --no-cache-dir -r requirements.txt
+
+    - name: Generate broadcast episode with Xiaoxiao
+      shell: bash
+      env:
+        TZ: Asia/Shanghai
+        RADIO_LLM_API_KEY: ${{ inputs.llm_api_key }}
+        RADIO_BASE_URL: "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
+      run: |
+        SHOW_TYPE="${{ inputs.show_type }}"
+        TOPIC="${{ inputs.topic }}"
+        echo "Generating show_type=${SHOW_TYPE}, base_url=${RADIO_BASE_URL}"
+        if [ "$SHOW_TYPE" = "special" ] && [ -n "$TOPIC" ]; then
+          python -u main.py generate --type "$SHOW_TYPE" --topic "$TOPIC" --base-url "$RADIO_BASE_URL"
+        else
+          python -u main.py generate --type "$SHOW_TYPE" --base-url "$RADIO_BASE_URL"
+        fi
+
+    - name: Save lightweight news archive back to main
+      shell: bash
+      run: |
+        git config user.name "carplay-radio-bot"
+        git config user.email "bot@users.noreply.github.com"
+        git add data/archive/ data/scripts/
+        if ! git diff --staged --quiet; then
+          git commit -m "chore(archive): save $(TZ=Asia/Shanghai date +%Y-%m-%d) ${{ inputs.show_type }} archive"
+          git pull --rebase origin main
+          git push origin HEAD:main
+        fi
+
+    - name: Publish rolling podcast feed to orphan gh-pages branch
+      shell: bash
+      run: |
+        rm -rf /tmp/publish_site
+        mkdir -p /tmp/publish_site
+        cp -r output/* /tmp/publish_site/
+        touch /tmp/publish_site/.nojekyll
+        cd /tmp/publish_site
+        git init -b gh-pages
+        git config user.name "carplay-radio-bot"
+        git config user.email "bot@users.noreply.github.com"
+        git add -A
+        git commit -m "chore(radio): publish $(TZ=Asia/Shanghai date +'%Y-%m-%d %H:%M') ${{ inputs.show_type }}"
+        git push --force "https://x-access-token:${{ inputs.github_token }}@github.com/${{ github.repository }}.git" gh-pages:gh-pages

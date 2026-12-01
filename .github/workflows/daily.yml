@@ -1,0 +1,29 @@
+# 每日 15 分钟《行途新闻早报》
+# 避开全球整点/半点拥堵，定在北京时间 05:17（UTC 21:17），确保早高峰出行前稳稳缓存到 iPhone
+
+name: 每日新闻早报 (Daily 05:17)
+
+on:
+  schedule:
+    - cron: "17 21 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: carplay-radio-publish
+  cancel-in-progress: false
+
+jobs:
+  daily-broadcast:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: ./.github/actions/publish-radio
+        with:
+          show_type: daily
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          llm_api_key: ${{ secrets.RADIO_LLM_API_KEY }}
