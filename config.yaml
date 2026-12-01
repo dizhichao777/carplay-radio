@@ -6,6 +6,7 @@ station:
   author: "行途新闻广播"
   email: "radio@example.com"
   language: "zh-cn"
+  cover_filename: "cover_sunny.jpg"
   # 上线云端(如 GitHub Pages / Cloudflare R2)后改为你的真实 HTTPS 地址
   base_url: "http://127.0.0.1:8765"
 

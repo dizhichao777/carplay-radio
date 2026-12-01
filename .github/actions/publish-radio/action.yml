@@ -30,7 +30,6 @@ runs:
           mkdir -p output/episodes
           cp -f /tmp/prev_pages/episodes/*.mp3 output/episodes/ 2>/dev/null || true
           cp -f /tmp/prev_pages/episodes/*.meta.json output/episodes/ 2>/dev/null || true
-          cp -f /tmp/prev_pages/cover.png output/ 2>/dev/null || true
           echo "Restored existing episodes from gh-pages."
         else
           echo "First publish: gh-pages branch does not exist yet."

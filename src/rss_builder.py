@@ -96,7 +96,8 @@ def build_rss_feed(
     st = config["station"]
     base_url = (base_url_override or st.get("base_url", "http://127.0.0.1:8765")).rstrip("/")
     site_link = f"{base_url}/"
-    cover_url = f"{base_url}/cover.png"
+    cover_file = st.get("cover_filename", "cover_sunny.jpg")
+    cover_url = f"{base_url}/{cover_file}"
 
     ITUNES_NS = "http://www.itunes.com/dtds/podcast-1.0.dtd"
     ATOM_NS = "http://www.w3.org/2005/Atom"
@@ -211,7 +212,7 @@ def build_preview_html(
         ep_cards.append(f"""
         <section class="card">
           <div class="ep-header">
-            <img class="cover" src="cover.png" alt="封面">
+            <img class="cover" src="{html.escape(st.get('cover_filename', 'cover_sunny.jpg'))}" alt="封面">
             <div class="ep-meta">
               <span class="badge">{html.escape(ep.get('show_type', 'daily').upper())} · {dur}</span>
               <h2>{html.escape(ep['title'])}</h2>
@@ -255,63 +256,68 @@ def build_preview_html(
   <title>{html.escape(st['name'])} · CarPlay 试听台</title>
   <style>
     :root {{
-      --bg: #0b1220; --card: #121c30; --border: #223252;
-      --text: #eef3fb; --muted: #8ea4c8; --gold: #e0a938; --accent: #1d2d4a;
+      --bg-top: #e6f3fc; --bg-mid: #fffaf0; --bg-bot: #ffeed2;
+      --card: rgba(255, 255, 255, 0.90); --border: #f0dec2;
+      --text: #15324e; --muted: #5a728a; --accent-warm: #f07828;
+      --chip-bg: #fff6e8; --chip-border: #f3d5ad;
     }}
     * {{ box-sizing: border-box; }}
     body {{
       margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Microsoft YaHei", sans-serif;
-      background: radial-gradient(circle at top right, #162644, var(--bg) 55%);
-      color: var(--text); padding: 28px 18px 60px;
+      background: linear-gradient(160deg, var(--bg-top) 0%, var(--bg-mid) 50%, var(--bg-bot) 100%);
+      min-height: 100vh; color: var(--text); padding: 28px 18px 60px;
     }}
     .wrap {{ max-width: 920px; margin: 0 auto; }}
-    header {{ display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }}
-    header h1 {{ margin: 0; font-size: 28px; letter-spacing: 1px; }}
-    header .tag {{ color: var(--gold); font-size: 13px; letter-spacing: 2px; font-weight: 600; }}
+    header {{ display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 14px; margin-bottom: 24px; }}
+    header h1 {{ margin: 4px 0 0; font-size: 28px; letter-spacing: 1px; color: var(--text); }}
+    header .tag {{ color: var(--accent-warm); font-size: 13px; letter-spacing: 2px; font-weight: 700; }}
     .card {{
       background: var(--card); border: 1px solid var(--border);
-      border-radius: 18px; padding: 22px; margin-bottom: 22px;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.32);
+      border-radius: 20px; padding: 22px; margin-bottom: 22px;
+      box-shadow: 0 10px 28px rgba(212, 128, 46, 0.10);
+      backdrop-filter: blur(8px);
     }}
     .ep-header {{ display: flex; gap: 20px; align-items: center; margin-bottom: 18px; flex-wrap: wrap; }}
-    .cover {{ width: 124px; height: 124px; border-radius: 14px; border: 1px solid var(--border); }}
+    .cover {{ width: 128px; height: 128px; border-radius: 16px; border: 1px solid var(--border); box-shadow: 0 6px 16px rgba(212,128,46,0.16); }}
     .ep-meta {{ flex: 1; min-width: 240px; }}
-    .ep-meta h2 {{ margin: 8px 0 8px; font-size: 21px; }}
-    .badge {{ display: inline-block; background: rgba(224,169,56,0.16); color: var(--gold); padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }}
-    .desc {{ margin: 0 0 6px; color: #c7d6ec; font-size: 14px; line-height: 1.5; }}
+    .ep-meta h2 {{ margin: 8px 0 8px; font-size: 21px; color: var(--text); }}
+    .badge {{ display: inline-block; background: rgba(240,120,40,0.14); color: #d45d16; padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; }}
+    .desc {{ margin: 0 0 6px; color: #36526e; font-size: 14px; line-height: 1.55; }}
     .sub {{ margin: 0; color: var(--muted); font-size: 12px; }}
     audio {{ width: 100%; margin: 8px 0 14px; border-radius: 10px; }}
-    .chapters-label {{ font-size: 13px; color: var(--gold); font-weight: 600; margin-bottom: 10px; }}
+    .chapters-label {{ font-size: 13px; color: #d45d16; font-weight: 700; margin-bottom: 10px; }}
     .chapters-grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }}
     .ch-btn {{
       display: flex; align-items: center; gap: 10px; width: 100%;
-      background: var(--accent); border: 1px solid #2a3e66; color: var(--text);
-      padding: 9px 12px; border-radius: 10px; cursor: pointer; text-align: left;
-      transition: background 0.15s, border-color 0.15s;
+      background: var(--chip-bg); border: 1px solid var(--chip-border); color: var(--text);
+      padding: 9px 12px; border-radius: 11px; cursor: pointer; text-align: left;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
     }}
-    .ch-btn:hover {{ background: #24385c; border-color: var(--gold); }}
-    .ch-btn.active {{ background: #283f69; border-color: var(--gold); box-shadow: 0 0 0 1px rgba(224,169,56,0.45); }}
-    .ch-time {{ font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: var(--gold); flex-shrink: 0; }}
+    .ch-btn:hover {{ background: #ffebd0; border-color: var(--accent-warm); }}
+    .ch-btn.active {{ background: #ffe4be; border-color: var(--accent-warm); box-shadow: 0 0 0 1px rgba(240,120,40,0.45); }}
+    .ch-time {{ font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: #d45d16; font-weight: 700; flex-shrink: 0; }}
     .ch-title {{ font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
-    .sec-title {{ margin: 0 0 8px; font-size: 18px; }}
+    .sec-title {{ margin: 0 0 8px; font-size: 18px; color: var(--text); }}
     .hint {{ margin: 0 0 14px; color: var(--muted); font-size: 13px; }}
     .samples-list {{ display: flex; flex-direction: column; gap: 12px; }}
-    .sample-item {{ background: #0f1829; border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }}
+    .sample-item {{ background: #fffaf2; border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }}
     .sample-head {{ display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; font-size: 14px; }}
     .sample-head span {{ color: var(--muted); font-size: 12px; }}
-    code {{ background: #1d2d4a; padding: 2px 6px; border-radius: 5px; color: var(--gold); }}
+    .btn-primary {{ background: var(--accent-warm); color: #fff; text-decoration: none; font-weight: 700; font-size: 13px; padding: 10px 16px; border-radius: 999px; box-shadow: 0 4px 12px rgba(240,120,40,0.28); }}
+    .btn-secondary {{ background: rgba(255,255,255,0.85); color: var(--text); text-decoration: none; font-weight: 600; font-size: 13px; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--chip-border); }}
+    code {{ background: #ffefd8; padding: 2px 6px; border-radius: 5px; color: #c45312; }}
   </style>
 </head>
 <body>
   <div class="wrap">
     <header>
       <div>
-        <div class="tag">{html.escape(st.get('english_name', 'DRIVE NEWS FM'))} · CARPLAY EDITION</div>
+        <div class="tag">{html.escape(st.get('english_name', 'DRIVE NEWS FM'))} · MORNING CARPLAY EDITION</div>
         <h1>{html.escape(st['name'])}</h1>
       </div>
       <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-        <a href="{html.escape(podcast_scheme)}" style="background:var(--gold); color:#0b1220; text-decoration:none; font-weight:700; font-size:13px; padding:9px 14px; border-radius:10px;">一键在 Apple 播客中订阅</a>
-        <a href="feed.rss" style="background:var(--accent); color:var(--text); text-decoration:none; font-size:13px; padding:9px 12px; border-radius:10px; border:1px solid #2a3e66;">查看 RSS 源 (feed.rss)</a>
+        <a class="btn-primary" href="{html.escape(podcast_scheme)}">一键在 Apple 播客中订阅</a>
+        <a class="btn-secondary" href="feed.rss">查看 RSS 源 (feed.rss)</a>
       </div>
     </header>
     {samples_section}

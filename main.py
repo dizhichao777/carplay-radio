@@ -52,7 +52,7 @@ SCRIPTS_DIR = DATA_DIR / "scripts"
 OUTPUT_DIR = ROOT / "output"
 EPISODES_DIR = OUTPUT_DIR / "episodes"
 SAMPLES_DIR = OUTPUT_DIR / "samples"
-COVER_PATH = OUTPUT_DIR / "cover.png"
+COVER_PATH = OUTPUT_DIR / "cover_sunny.jpg"
 
 
 def load_config() -> dict[str, Any]:
@@ -64,16 +64,15 @@ def _ensure_assets(config: dict[str, Any], force_sounds: bool = False) -> tuple[
     sounds = ensure_sound_assets(ASSETS_DIR, force=force_sounds)
     st = config["station"]
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    bundled_cover = ROOT / "assets" / "cover.png"
-    if not COVER_PATH.exists():
-        if bundled_cover.exists():
-            shutil.copy2(bundled_cover, COVER_PATH)
-        else:
-            generate_cover_art(
-                out_path=COVER_PATH,
-                station_name=st["name"],
-                english_name=st.get("english_name", "DRIVE NEWS FM"),
-            )
+    bundled_cover = ROOT / "assets" / "cover_sunny.jpg"
+    if bundled_cover.exists():
+        shutil.copy2(bundled_cover, COVER_PATH)
+    elif not COVER_PATH.exists():
+        generate_cover_art(
+            out_path=COVER_PATH,
+            station_name=st["name"],
+            english_name=st.get("english_name", "DRIVE NEWS FM"),
+        )
     return sounds, COVER_PATH
 
 
