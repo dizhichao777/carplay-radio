@@ -1,11 +1,14 @@
 # 每周二 / 四 / 六《热点专题报道》（每周 3 期）
-# 避开半点拥堵，定在北京时间 17:13（UTC 09:13），下班回家前稳稳到位；也支持随时手动输入主题点播
+# 多重错峰兜底（北京时间 17:13 / 17:49 / 18:23 / 19:19），幂等防重复；也支持手动输入主题点播
 
-name: 热点专题报道 (Special Tue/Thu/Sat 17:13)
+name: Special Topic Report
 
 on:
   schedule:
     - cron: "13 9 * * 2,4,6"
+    - cron: "49 9 * * 2,4,6"
+    - cron: "23 10 * * 2,4,6"
+    - cron: "19 11 * * 2,4,6"
   workflow_dispatch:
     inputs:
       topic:
@@ -31,5 +34,6 @@ jobs:
         with:
           show_type: special
           topic: ${{ github.event.inputs.topic }}
+          skip_if_exists: ${{ github.event_name == 'schedule' }}
           github_token: ${{ secrets.GITHUB_TOKEN }}
           llm_api_key: ${{ secrets.RADIO_LLM_API_KEY }}

@@ -402,6 +402,7 @@ def main() -> None:
     p_gen.add_argument("--voice", default=None, help="临时指定播音员语音 ID")
     p_gen.add_argument("--date", default=None, help="指定日期 YYYY-MM-DD")
     p_gen.add_argument("--base-url", default=None, help="覆盖 RSS 托管基础 URL")
+    p_gen.add_argument("--skip-if-exists", action="store_true", help="若当日同类型节目已存在则直接跳过（用于多重定时兜底防重）")
 
     p_ren = sub.add_parser("render-script", help="直接渲染指定 JSON 播音稿为完整电台 MP3")
     p_ren.add_argument("--script", required=True, help="JSON 播音稿路径")
@@ -429,6 +430,10 @@ def main() -> None:
         if args.base_url:
             os.environ["RADIO_BASE_URL"] = args.base_url
         date_str = args.date or datetime.now().strftime("%Y-%m-%d")
+        target_mp3 = EPISODES_DIR / f"{date_str}_{args.type}.mp3"
+        if args.skip_if_exists and target_mp3.exists() and target_mp3.stat().st_size > 10000:
+            print(f"[SKIP] 当日节目已存在 ({target_mp3.name})，跳过重复生成。", flush=True)
+            return
         use_llm = bool(config.get("llm", {}).get("enabled")) and bool(
             os.getenv(config.get("llm", {}).get("api_key_env", "RADIO_LLM_API_KEY"), "").strip()
         )

@@ -1,5 +1,5 @@
 name: "Generate and Publish CarPlay Radio Episode"
-description: "恢复滚动播客历史、使用晓晓生成指定体裁节目并无膨胀发布到 gh-pages"
+description: "恢复滚动播客历史、幂等防重复检测、使用晓晓生成指定体裁节目并无膨胀发布到 gh-pages"
 
 inputs:
   show_type:
@@ -9,6 +9,10 @@ inputs:
     description: "专题主题（可选）"
     required: false
     default: ""
+  skip_if_exists:
+    description: "为 true 时若当日同类型节目已在 gh-pages 上线则 4 秒快速跳过"
+    required: false
+    default: "false"
   github_token:
     description: "GitHub Token"
     required: true
@@ -20,7 +24,8 @@ inputs:
 runs:
   using: "composite"
   steps:
-    - name: Restore rolling episodes from gh-pages (if exists)
+    - name: Restore rolling episodes & check idempotency
+      id: restore
       shell: bash
       run: |
         if git ls-remote --exit-code --heads origin gh-pages >/dev/null 2>&1; then
@@ -35,32 +40,47 @@ runs:
           echo "First publish: gh-pages branch does not exist yet."
         fi
 
+        TODAY="$(TZ=Asia/Shanghai date +%Y-%m-%d)"
+        TARGET="output/episodes/${TODAY}_${{ inputs.show_type }}.mp3"
+        echo "Checking idempotency: skip_if_exists=${{ inputs.skip_if_exists }}, target=${TARGET}"
+        if [ "${{ inputs.skip_if_exists }}" = "true" ] && [ -s "$TARGET" ]; then
+          echo "[SKIP] ${TARGET} already published today. Skipping duplicate run."
+          echo "skip=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+        fi
+
     - name: Setup Python 3.12
+      if: steps.restore.outputs.skip != 'true'
       uses: actions/setup-python@v5
       with:
         python-version: "3.12"
 
     - name: Install dependencies
+      if: steps.restore.outputs.skip != 'true'
       shell: bash
       run: pip install --no-cache-dir -r requirements.txt
 
     - name: Generate broadcast episode with Xiaoxiao
+      if: steps.restore.outputs.skip != 'true'
       shell: bash
       env:
         TZ: Asia/Shanghai
         RADIO_LLM_API_KEY: ${{ inputs.llm_api_key }}
-        RADIO_BASE_URL: "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
       run: |
+        REPO_NAME="${GITHUB_REPOSITORY#*/}"
+        BASE_URL="https://${GITHUB_REPOSITORY_OWNER}.github.io/${REPO_NAME}"
         SHOW_TYPE="${{ inputs.show_type }}"
         TOPIC="${{ inputs.topic }}"
-        echo "Generating show_type=${SHOW_TYPE}, base_url=${RADIO_BASE_URL}"
+        echo "Generating show_type=${SHOW_TYPE}, base_url=${BASE_URL}"
         if [ "$SHOW_TYPE" = "special" ] && [ -n "$TOPIC" ]; then
-          python -u main.py generate --type "$SHOW_TYPE" --topic "$TOPIC" --base-url "$RADIO_BASE_URL"
+          python -u main.py generate --type "$SHOW_TYPE" --topic "$TOPIC" --base-url "$BASE_URL"
         else
-          python -u main.py generate --type "$SHOW_TYPE" --base-url "$RADIO_BASE_URL"
+          python -u main.py generate --type "$SHOW_TYPE" --base-url "$BASE_URL"
         fi
 
     - name: Save lightweight news archive back to main
+      if: steps.restore.outputs.skip != 'true'
       shell: bash
       run: |
         git config user.name "carplay-radio-bot"
@@ -73,6 +93,7 @@ runs:
         fi
 
     - name: Publish rolling podcast feed to orphan gh-pages branch
+      if: steps.restore.outputs.skip != 'true'
       shell: bash
       run: |
         rm -rf /tmp/publish_site

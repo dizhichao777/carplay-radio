@@ -1,11 +1,17 @@
 # 每日 15 分钟《行途新闻早报》
-# 避开全球整点/半点拥堵，定在北京时间 05:17（UTC 21:17），确保早高峰出行前稳稳缓存到 iPhone
+# 多重错峰兜底（北京时间 05:07 / 05:41 / 06:19 / 06:53 / 07:27 / 09:11），配合幂等跳过机制：
+# 只要最早一次跑通，后续兜底窗口 4 秒自动跳过，绝不重复生成，彻底防 GitHub 免费 cron 偶发漏触发。
 
-name: 每日新闻早报 (Daily 05:17)
+name: Daily Morning Radio
 
 on:
   schedule:
-    - cron: "17 21 * * *"
+    - cron: "7 21 * * *"
+    - cron: "41 21 * * *"
+    - cron: "19 22 * * *"
+    - cron: "53 22 * * *"
+    - cron: "27 23 * * *"
+    - cron: "11 1 * * *"
   workflow_dispatch:
 
 permissions:
@@ -25,5 +31,6 @@ jobs:
       - uses: ./.github/actions/publish-radio
         with:
           show_type: daily
+          skip_if_exists: ${{ github.event_name == 'schedule' }}
           github_token: ${{ secrets.GITHUB_TOKEN }}
           llm_api_key: ${{ secrets.RADIO_LLM_API_KEY }}

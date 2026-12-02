@@ -1,11 +1,14 @@
 # 每周五 1 小时《一周深度复盘》
-# 避开整点拥堵，定在北京时间每周五 11:23（UTC 03:23），保证中午 12:00 前准时上线
+# 多重错峰兜底（北京时间每周五 11:13 / 11:47 / 12:21 / 13:17），幂等防重复
 
-name: 每周五深度复盘 (Weekly Fri 11:23)
+name: Weekly Friday Roundup
 
 on:
   schedule:
-    - cron: "23 3 * * 5"
+    - cron: "13 3 * * 5"
+    - cron: "47 3 * * 5"
+    - cron: "21 4 * * 5"
+    - cron: "17 5 * * 5"
   workflow_dispatch:
 
 permissions:
@@ -25,5 +28,6 @@ jobs:
       - uses: ./.github/actions/publish-radio
         with:
           show_type: weekly
+          skip_if_exists: ${{ github.event_name == 'schedule' }}
           github_token: ${{ secrets.GITHUB_TOKEN }}
           llm_api_key: ${{ secrets.RADIO_LLM_API_KEY }}
