@@ -119,6 +119,8 @@ feeds:
     sources:
       - name: "中新网·国际"
         url: "https://www.chinanews.com.cn/rss/world.xml"
+      - name: "界面新闻"
+        url: "https://a.jiemian.com/index.php?m=article&a=rss"
       - name: "BBC中文"
         url: "https://feeds.bbci.co.uk/zhongwen/simp/rss.xml"
       - name: "纽约时报中文"
