@@ -6,3 +6,5 @@ Thumbs.db
 assets/sounds/
 output/
 logs/
+deploy/.base_url
+deploy/.web_root

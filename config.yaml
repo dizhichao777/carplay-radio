@@ -7,8 +7,8 @@ station:
   email: "radio@example.com"
   language: "zh-cn"
   cover_filename: "cover_sunny.jpg"
-  # 上线云端(如 GitHub Pages / Cloudflare R2)后改为你的真实 HTTPS 地址
-  base_url: "http://127.0.0.1:8765"
+  # 你的专属腾讯云已备案 HTTPS 域名（独立托管，国内 5G 满速直连）
+  base_url: "https://radio.fourior.com"
 
 # 播音员语音配置
 # 可选引擎 provider:
