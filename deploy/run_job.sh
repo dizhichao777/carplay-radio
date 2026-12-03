@@ -26,6 +26,8 @@ mkdir -p "${LOG_DIR}"
 export TZ="Asia/Shanghai"
 export LANG="C.UTF-8"
 export LC_ALL="C.UTF-8"
+# 清理终端残留的无效代理变量，国内腾讯云机房直连新闻源与晓晓语音最稳
+unset http_proxy https_proxy all_proxy HTTP_PROXY HTTPS_PROXY ALL_PROXY
 
 LOG_FILE="${LOG_DIR}/radio_$(date +%Y-%m).log"
 exec >> "${LOG_FILE}" 2>&1
