@@ -15,6 +15,10 @@ on:
         description: "专题主题（留空则自动挑选近期最热焦点）"
         required: false
         default: ""
+  push:
+    branches: [main]
+    paths:
+      - ".github/trigger/special.txt"
 
 permissions:
   contents: write

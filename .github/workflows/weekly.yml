@@ -10,6 +10,10 @@ on:
     - cron: "21 4 * * 5"
     - cron: "17 5 * * 5"
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/trigger/weekly.txt"
 
 permissions:
   contents: write
