@@ -1,1 +1,1 @@
-trigger 2026-12-03 special live verification
+trigger 2026-12-03 special retry after conflict fix

@@ -24,10 +24,13 @@ inputs:
 runs:
   using: "composite"
   steps:
-    - name: Restore rolling episodes & check idempotency
+    - name: Sync latest main, restore rolling episodes & check idempotency
       id: restore
       shell: bash
       run: |
+        git fetch origin main --depth=1
+        git checkout -B main origin/main
+
         if git ls-remote --exit-code --heads origin gh-pages >/dev/null 2>&1; then
           git fetch origin gh-pages --depth=1
           mkdir -p /tmp/prev_pages
@@ -79,19 +82,6 @@ runs:
           python -u main.py generate --type "$SHOW_TYPE" --base-url "$BASE_URL"
         fi
 
-    - name: Save lightweight news archive back to main
-      if: steps.restore.outputs.skip != 'true'
-      shell: bash
-      run: |
-        git config user.name "carplay-radio-bot"
-        git config user.email "bot@users.noreply.github.com"
-        git add data/archive/ data/scripts/
-        if ! git diff --staged --quiet; then
-          git commit -m "chore(archive): save $(TZ=Asia/Shanghai date +%Y-%m-%d) ${{ inputs.show_type }} archive"
-          git pull --rebase origin main
-          git push origin HEAD:main
-        fi
-
     - name: Publish rolling podcast feed to orphan gh-pages branch
       if: steps.restore.outputs.skip != 'true'
       shell: bash
@@ -107,3 +97,16 @@ runs:
         git add -A
         git commit -m "chore(radio): publish $(TZ=Asia/Shanghai date +'%Y-%m-%d %H:%M') ${{ inputs.show_type }}"
         git push --force "https://x-access-token:${{ inputs.github_token }}@github.com/${{ github.repository }}.git" gh-pages:gh-pages
+
+    - name: Save lightweight news archive back to main
+      if: steps.restore.outputs.skip != 'true'
+      shell: bash
+      run: |
+        git config user.name "carplay-radio-bot"
+        git config user.email "bot@users.noreply.github.com"
+        git add data/archive/ data/scripts/
+        if ! git diff --staged --quiet; then
+          git commit -m "chore(archive): save $(TZ=Asia/Shanghai date +%Y-%m-%d) ${{ inputs.show_type }} archive"
+          git pull --rebase -X theirs origin main || true
+          git push origin HEAD:main
+        fi
