@@ -71,15 +71,13 @@ runs:
         TZ: Asia/Shanghai
         RADIO_LLM_API_KEY: ${{ inputs.llm_api_key }}
       run: |
-        REPO_NAME="${GITHUB_REPOSITORY#*/}"
-        BASE_URL="https://${GITHUB_REPOSITORY_OWNER}.github.io/${REPO_NAME}"
         SHOW_TYPE="${{ inputs.show_type }}"
         TOPIC="${{ inputs.topic }}"
-        echo "Generating show_type=${SHOW_TYPE}, base_url=${BASE_URL}"
+        echo "Generating show_type=${SHOW_TYPE} (base_url from config.yaml: https://radio.fourior.com)"
         if [ "$SHOW_TYPE" = "special" ] && [ -n "$TOPIC" ]; then
-          python -u main.py generate --type "$SHOW_TYPE" --topic "$TOPIC" --base-url "$BASE_URL"
+          python -u main.py generate --type "$SHOW_TYPE" --topic "$TOPIC"
         else
-          python -u main.py generate --type "$SHOW_TYPE" --base-url "$BASE_URL"
+          python -u main.py generate --type "$SHOW_TYPE"
         fi
 
     - name: Publish rolling podcast feed to orphan gh-pages branch
