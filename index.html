@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>行途新闻广播 · CarPlay 试听台</title>
+  <style>
+    :root {
+      --bg-top: #e6f3fc; --bg-mid: #fffaf0; --bg-bot: #ffeed2;
+      --card: rgba(255, 255, 255, 0.90); --border: #f0dec2;
+      --text: #15324e; --muted: #5a728a; --accent-warm: #f07828;
+      --chip-bg: #fff6e8; --chip-border: #f3d5ad;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Microsoft YaHei", sans-serif;
+      background: linear-gradient(160deg, var(--bg-top) 0%, var(--bg-mid) 50%, var(--bg-bot) 100%);
+      min-height: 100vh; color: var(--text); padding: 28px 18px 60px;
+    }
+    .wrap { max-width: 920px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 14px; margin-bottom: 24px; }
+    header h1 { margin: 4px 0 0; font-size: 28px; letter-spacing: 1px; color: var(--text); }
+    header .tag { color: var(--accent-warm); font-size: 13px; letter-spacing: 2px; font-weight: 700; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 20px; padding: 22px; margin-bottom: 22px;
+      box-shadow: 0 10px 28px rgba(212, 128, 46, 0.10);
+      backdrop-filter: blur(8px);
+    }
+    .ep-header { display: flex; gap: 20px; align-items: center; margin-bottom: 18px; flex-wrap: wrap; }
+    .cover { width: 128px; height: 128px; border-radius: 16px; border: 1px solid var(--border); box-shadow: 0 6px 16px rgba(212,128,46,0.16); }
+    .ep-meta { flex: 1; min-width: 240px; }
+    .ep-meta h2 { margin: 8px 0 8px; font-size: 21px; color: var(--text); }
+    .badge { display: inline-block; background: rgba(240,120,40,0.14); color: #d45d16; padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .desc { margin: 0 0 6px; color: #36526e; font-size: 14px; line-height: 1.55; }
+    .sub { margin: 0; color: var(--muted); font-size: 12px; }
+    audio { width: 100%; margin: 8px 0 14px; border-radius: 10px; }
+    .chapters-label { font-size: 13px; color: #d45d16; font-weight: 700; margin-bottom: 10px; }
+    .chapters-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
+    .ch-btn {
+      display: flex; align-items: center; gap: 10px; width: 100%;
+      background: var(--chip-bg); border: 1px solid var(--chip-border); color: var(--text);
+      padding: 9px 12px; border-radius: 11px; cursor: pointer; text-align: left;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+    .ch-btn:hover { background: #ffebd0; border-color: var(--accent-warm); }
+    .ch-btn.active { background: #ffe4be; border-color: var(--accent-warm); box-shadow: 0 0 0 1px rgba(240,120,40,0.45); }
+    .ch-time { font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: #d45d16; font-weight: 700; flex-shrink: 0; }
+    .ch-title { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sec-title { margin: 0 0 8px; font-size: 18px; color: var(--text); }
+    .hint { margin: 0 0 14px; color: var(--muted); font-size: 13px; }
+    .samples-list { display: flex; flex-direction: column; gap: 12px; }
+    .sample-item { background: #fffaf2; border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+    .sample-head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; font-size: 14px; }
+    .sample-head span { color: var(--muted); font-size: 12px; }
+    .btn-primary { background: var(--accent-warm); color: #fff; text-decoration: none; font-weight: 700; font-size: 13px; padding: 10px 16px; border-radius: 999px; box-shadow: 0 4px 12px rgba(240,120,40,0.28); }
+    .btn-secondary { background: rgba(255,255,255,0.85); color: var(--text); text-decoration: none; font-weight: 600; font-size: 13px; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--chip-border); }
+    code { background: #ffefd8; padding: 2px 6px; border-radius: 5px; color: #c45312; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <div class="tag">DRIVE NEWS FM · MORNING CARPLAY EDITION</div>
+        <h1>行途新闻广播</h1>
+      </div>
+      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+        <a class="btn-primary" href="podcast://radio.fourior.com/feed.rss">一键在 Apple 播客中订阅</a>
+        <a class="btn-secondary" href="feed.rss">查看 RSS 源 (feed.rss)</a>
+      </div>
+    </header>
+    
+    
+        <section class="card">
+          <div class="ep-header">
+            <img class="cover" src="cover_sunny.jpg" alt="封面">
+            <div class="ep-meta">
+              <span class="badge">SPECIAL · 11:46</span>
+              <h2>热点专题报道 | 2026-12-06 聚焦「记者」</h2>
+              <p class="desc">行途热点专题深度报道：围绕「记者」整合多方资讯，深度拆解前因后果与现实影响。</p>
+              <p class="sub">主播语音：zh-CN-XiaoxiaoNeural · 日期：2026-12-06</p>
+            </div>
+          </div>
+          <audio id="ep-audio-0" controls preload="auto" src="episodes/2026-12-06_special.mp3"></audio>
+          <div class="chapters-label">CarPlay 章节导航（点击任意新闻直接跳转）</div>
+          <div class="chapters-grid"><button class="ch-btn" data-audio="ep-audio-0" data-start="0.0" data-end="46.73" onclick="jumpTo('ep-audio-0', 0.0, this)"><span class="ch-time">00:00</span><span class="ch-title">开场与今日提要</span></button><button class="ch-btn" data-audio="ep-audio-0" data-start="46.73" data-end="138.99" onclick="jumpTo('ep-audio-0', 46.73, this)"><span class="ch-time">00:46</span><span class="ch-title">【事件脉络与核心现场】云南以支持腾冲科学家论坛成果落地为导向，推动科技强省</span></button><button class="ch-btn" data-audio="ep-audio-0" data-start="138.99" data-end="258.32" onclick="jumpTo('ep-audio-0', 138.99, this)"><span class="ch-time">02:18</span><span class="ch-title">【事件脉络与核心现场】乔方利获2026年度何梁何利基金“科学与技术进步奖</span></button><button class="ch-btn" data-audio="ep-audio-0" data-start="258.32" data-end="356.91" onclick="jumpTo('ep-audio-0', 258.32, this)"><span class="ch-time">04:18</span><span class="ch-title">【事件脉络与核心现场】欧洲核子研究中心与中国合作机构签约 双方机制性对话重</span></button><button class="ch-btn" data-audio="ep-audio-0" data-start="356.91" data-end="454.5" onclick="jumpTo('ep-audio-0', 356.91, this)"><span class="ch-time">05:56</span><span class="ch-title">【事件脉络与核心现场】探营第十六届中国航展：一展三区重器集结 多项首秀看点</span></button><button class="ch-btn" data-audio="ep-audio-0" data-start="454.5" data-end="525.19" onclick="jumpTo('ep-audio-0', 454.5, this)"><span class="ch-time">07:34</span><span class="ch-title">【多维关联与深层影响】本味、人情味、文化味，外国人士眼里的中国味道</span></button><button class="ch-btn" data-audio="ep-audio-0" data-start="525.19" data-end="590.25" onclick="jumpTo('ep-audio-0', 525.19, this)"><span class="ch-time">08:45</span><span class="ch-title">【多维关联与深层影响】从报纸、电视到AI“投毒”，日媒对华抹黑套路更隐蔽</span></button><button class="ch-btn" data-audio="ep-audio-0" data-start="590.25" data-end="641.22" onclick="jumpTo('ep-audio-0', 590.25, this)"><span class="ch-time">09:50</span><span class="ch-title">【多维关联与深层影响】沈海高速事故车辆拖离现场</span></button><button class="ch-btn" data-audio="ep-audio-0" data-start="641.22" data-end="705.61" onclick="jumpTo('ep-audio-0', 641.22, this)"><span class="ch-time">10:41</span><span class="ch-title">【多维关联与深层影响】合蚌高铁将常态化按时速350公里高标运行</span></button></div>
+        </section>
+        
+        <section class="card">
+          <div class="ep-header">
+            <img class="cover" src="cover_sunny.jpg" alt="封面">
+            <div class="ep-meta">
+              <span class="badge">DAILY · 15:05</span>
+              <h2>行途新闻早报 | 2026-12-05 14人获2026腾冲青年科学家奖</h2>
+              <p class="desc">每日十五分钟行途新闻广播：涵盖国内要闻、国际风云与科技人工智能前沿动态。</p>
+              <p class="sub">主播语音：zh-CN-XiaoxiaoNeural · 日期：2026-12-05</p>
+            </div>
+          </div>
+          <audio id="ep-audio-1" controls preload="auto" src="episodes/2026-12-05_daily.mp3"></audio>
+          <div class="chapters-label">CarPlay 章节导航（点击任意新闻直接跳转）</div>
+          <div class="chapters-grid"><button class="ch-btn" data-audio="ep-audio-1" data-start="0.0" data-end="64.22" onclick="jumpTo('ep-audio-1', 0.0, this)"><span class="ch-time">00:00</span><span class="ch-title">开场与今日提要</span></button><button class="ch-btn" data-audio="ep-audio-1" data-start="64.22" data-end="91.35" onclick="jumpTo('ep-audio-1', 64.22, this)"><span class="ch-time">01:04</span><span class="ch-title">【国内要闻】14人获2026腾冲青年科学家奖 首设“未解之问”时</span></button><button class="ch-btn" data-audio="ep-audio-1" data-start="91.35" data-end="116.28" onclick="jumpTo('ep-audio-1', 91.35, this)"><span class="ch-time">01:31</span><span class="ch-title">【国内要闻】乔方利获2026年度何梁何利基金“科学与技术进步奖</span></button><button class="ch-btn" data-audio="ep-audio-1" data-start="116.28" data-end="171.1" onclick="jumpTo('ep-audio-1', 116.28, this)"><span class="ch-time">01:56</span><span class="ch-title">【国内要闻】石头做衣服，看懂玄武岩“变身记</span></button><button class="ch-btn" data-audio="ep-audio-1" data-start="171.1" data-end="229.93" onclick="jumpTo('ep-audio-1', 171.1, this)"><span class="ch-time">02:51</span><span class="ch-title">【国内要闻】重庆银行股份有限公司原行长冉海陵被开除党籍</span></button><button class="ch-btn" data-audio="ep-audio-1" data-start="229.93" data-end="303.06" onclick="jumpTo('ep-audio-1', 229.93, this)"><span class="ch-time">03:49</span><span class="ch-title">【国内要闻】开辟算力“光速立交桥” 东南大学发布微波段可编程电磁</span></button><button class="ch-btn" data-audio="ep-audio-1" data-start="303.06" data-end="365.79" onclick="jumpTo('ep-audio-1', 303.06, this)"><span class="ch-time">05:03</span><span class="ch-title">【国际风云】2026年成英国有记录以来气候异常年份</span></button><button class="ch-btn" data-audio="ep-audio-1" data-start="365.79" data-end="417.19" onclick="jumpTo('ep-audio-1', 365.79, this)"><span class="ch-time">06:05</span><span class="ch-title">【国际风云】中方敦促少数西方国家彻底取消单边强制措施</span></button><button class="ch-btn" data-audio="ep-audio-1" data-start="417.19" data-end="490.37" onclick="jumpTo('ep-audio-1', 417.19, this)"><span class="ch-time">06:57</span><span class="ch-title">【国际风云】拉加德将接任世界经济论坛主席</span></button><button class="ch-btn" data-audio="ep-audio-1" data-start="490.37" data-end="546.83" onclick="jumpTo('ep-audio-1', 490.37, this)"><span class="ch-time">08:10</span><span class="ch-title">【国际风云】“雄奇长城看河北”主题影像展在布鲁塞尔开展</span></button><button class="ch-btn" data-audio="ep-audio-1" data-start="546.83" data-end="633.1" onclick="jumpTo('ep-audio-1', 546.83, this)"><span class="ch-time">09:06</span><span class="ch-title">【国际风云】英吉利海峡偷渡再酿悲剧 一名女童身亡</span></button><button class="ch-btn" data-audio="ep-audio-1" data-start="633.1" data-end="675.57" onclick="jumpTo('ep-audio-1', 633.1, this)"><span class="ch-time">10:33</span><span class="ch-title">【科技与AI前沿】华为鸿蒙一亿感恩有礼实体纪念章领取活动开启报名</span></button><button class="ch-btn" data-audio="ep-audio-1" data-start="675.57" data-end="703.32" onclick="jumpTo('ep-audio-1', 675.57, this)"><span class="ch-time">11:15</span><span class="ch-title">【科技与AI前沿】最高涨 9.1%：苹果美国调整部分 Mac 的 Ap</span></button><button class="ch-btn" data-audio="ep-audio-1" data-start="703.32" data-end="761.34" onclick="jumpTo('ep-audio-1', 703.32, this)"><span class="ch-time">11:43</span><span class="ch-title">【科技与AI前沿】韩企最大海外收购即将诞生？曝三星拟 150 亿美元收</span></button><button class="ch-btn" data-audio="ep-audio-1" data-start="761.34" data-end="825.4" onclick="jumpTo('ep-audio-1', 761.34, this)"><span class="ch-time">12:41</span><span class="ch-title">【科技与AI前沿】谷歌安卓 18 首个 Beta 版新功能汇总：增强锁</span></button><button class="ch-btn" data-audio="ep-audio-1" data-start="825.4" data-end="905.29" onclick="jumpTo('ep-audio-1', 825.4, this)"><span class="ch-time">13:45</span><span class="ch-title">【科技与AI前沿】特斯拉股东大会现场观众呼吁暂缓停产 Cybertru</span></button></div>
+        </section>
+        
+        <section class="card">
+          <div class="ep-header">
+            <img class="cover" src="cover_sunny.jpg" alt="封面">
+            <div class="ep-meta">
+              <span class="badge">WEEKLY · 58:56</span>
+              <h2>一周深度复盘 | 2026-12-04 一周国内外与科技深度盘点</h2>
+              <p class="desc">每周一小时行途深度复盘：系统汇总本周国内要闻、国际局势与科技前沿核心脉络，支持 CarPlay 分章续播。</p>
+              <p class="sub">主播语音：zh-CN-XiaoxiaoNeural · 日期：2026-12-04</p>
+            </div>
+          </div>
+          <audio id="ep-audio-2" controls preload="auto" src="episodes/2026-12-04_weekly.mp3"></audio>
+          <div class="chapters-label">CarPlay 章节导航（点击任意新闻直接跳转）</div>
+          <div class="chapters-grid"><button class="ch-btn" data-audio="ep-audio-2" data-start="0.0" data-end="86.32" onclick="jumpTo('ep-audio-2', 0.0, this)"><span class="ch-time">00:00</span><span class="ch-title">开场与今日提要</span></button><button class="ch-btn" data-audio="ep-audio-2" data-start="86.32" data-end="106.99" onclick="jumpTo('ep-audio-2', 86.32, this)"><span class="ch-time">01:26</span><span class="ch-title">【本周国内要闻复盘】王沪宁主持召开全国政协主席会议</span></button><button class="ch-btn" data-audio="ep-audio-2" data-start="106.99" data-end="189.95" onclick="jumpTo('ep-audio-2', 106.99, this)"><span class="ch-time">01:46</span><span class="ch-title">【本周国内要闻复盘】蓝皮书：中国科技期刊近十年来国际认可度显著提高</span></button><button class="ch-btn" data-audio="ep-audio-2" data-start="189.95" data-end="292.42" onclick="jumpTo('ep-audio-2', 189.95, this)"><span class="ch-time">03:09</span><span class="ch-title">【本周国内要闻复盘】《二十大以来重要文献选编》中册主要篇目介绍</span></button><button class="ch-btn" data-audio="ep-audio-2" data-start="292.42" data-end="391.15" onclick="jumpTo('ep-audio-2', 292.42, this)"><span class="ch-time">04:52</span><span class="ch-title">【本周国内要闻复盘】打造社工、技能培训双实践基地 山东戒毒系统构建多元共</span></button><button class="ch-btn" data-audio="ep-audio-2" data-start="391.15" data-end="484.08" onclick="jumpTo('ep-audio-2', 391.15, this)"><span class="ch-time">06:31</span><span class="ch-title">【本周国内要闻复盘】云南以支持腾冲科学家论坛成果落地为导向，推动科技强省</span></button><button class="ch-btn" data-audio="ep-audio-2" data-start="484.08" data-end="599.47" onclick="jumpTo('ep-audio-2', 484.08, this)"><span class="ch-time">08:04</span><span class="ch-title">【本周国内要闻复盘】国家市场监管总局：81批次产品不合格 涉学生文具等</span></button><button class="ch-btn" data-audio="ep-audio-2" data-start="599.47" data-end="699.19" onclick="jumpTo('ep-audio-2', 599.47, this)"><span class="ch-time">09:59</span><span class="ch-title">【本周国内要闻复盘】国际生态环境科学联合会在厦门揭牌成立</span></button><button class="ch-btn" data-audio="ep-audio-2" data-start="699.19" data-end="799.09" onclick="jumpTo('ep-audio-2', 699.19, this)"><span class="ch-time">11:39</span><span class="ch-title">【本周国内要闻复盘】“愿与中国伙伴积极合作”成中国—中亚合作论坛高频用语</span></button><button class="ch-btn" data-audio="ep-audio-2" data-start="799.09" data-end="895.63" onclick="jumpTo('ep-audio-2', 799.09, this)"><span class="ch-time">13:19</span><span class="ch-title">【本周国内要闻复盘】专家：中国非遗保护正从单向展示转向整体叙事</span></button><button class="ch-btn" data-audio="ep-audio-2" data-start="895.63" data-end="980.22" onclick="jumpTo('ep-audio-2', 895.63, this)"><span class="ch-time">14:55</span><span class="ch-title">【本周国内要闻复盘】中国空间站第十一批科学实验样品返回 中巴合作蓝藻等交</span></button><button class="ch-btn" data-audio="ep-audio-2" data-start="980.22" data-end="1077.38" onclick="jumpTo('ep-audio-2', 980.22, this)"><span class="ch-time">16:20</span><span class="ch-title">【本周国内要闻复盘】没有捷径但有路径 百余名专家为云南高原湖泊保护治理</span></button><button class="ch-btn" data-audio="ep-audio-2" data-start="1077.38" data-end="1156.88" onclick="jumpTo('ep-audio-2', 1077.38, this)"><span class="ch-time">17:57</span><span class="ch-title">【本周国内要闻复盘】广西壮族自治区商务厅原厅长杨春庭被“双开</span></button><button class="ch-btn" data-audio="ep-audio-2" data-start="1156.88" data-end="1253.89" onclick="jumpTo('ep-audio-2', 1156.88, this)"><span class="ch-time">19:16</span><span class="ch-title">【本周国际风云复盘】“2026中日观光交流会”在东京举办</span></button><button class="ch-btn" data-audio="ep-audio-2" data-start="1253.89" data-end="1364.03" onclick="jumpTo('ep-audio-2', 1253.89, this)"><span class="ch-time">20:53</span><span class="ch-title">【本周国际风云复盘】用镜头给认知投毒，洗不白罪恶历史｜新漫评</span></button><button class="ch-btn" data-audio="ep-audio-2" data-start="1364.03" data-end="1468.8" onclick="jumpTo('ep-audio-2', 1364.03, this)"><span class="ch-time">22:44</span><span class="ch-title">【本周国际风云复盘】一边喊疼，一边装失忆：长崎改掉的不只是几个字</span></button><button class="ch-btn" data-audio="ep-audio-2" data-start="1468.8" data-end="1577.31" onclick="jumpTo('ep-audio-2', 1468.8, this)"><span class="ch-time">24:28</span><span class="ch-title">【本周国际风云复盘】柏林中国文化中心举办2026年结业典礼</span></button><button class="ch-btn" data-audio="ep-audio-2" data-start="1577.31" data-end="1690.32" onclick="jumpTo('ep-audio-2', 1577.31, this)"><span class="ch-time">26:17</span><span class="ch-title">【本周国际风云复盘】世界气象组织：有记录以来最强厄尔尼诺预计持续至202</span></button><button class="ch-btn" data-audio="ep-audio-2" data-start="1690.32" data-end="1799.8" onclick="jumpTo('ep-audio-2', 1690.32, this)"><span class="ch-time">28:10</span><span class="ch-title">【本周国际风云复盘】哈萨克斯坦央行暂停降息 基准利率维持在15.75%</span></button><button class="ch-btn" data-audio="ep-audio-2" data-start="1799.8" data-end="1897.73" onclick="jumpTo('ep-audio-2', 1799.8, this)"><span class="ch-time">29:59</span><span class="ch-title">【本周国际风云复盘】阿联酋驻华大使馆举行国庆招待会 寄望阿中合作“乘势而</span></button><button class="ch-btn" data-audio="ep-audio-2" data-start="1897.73" data-end="1990.0" onclick="jumpTo('ep-audio-2', 1897.73, this)"><span class="ch-time">31:37</span><span class="ch-title">【本周国际风云复盘】日本拟年内修订“安保三文件” 分析人士：严重威胁地区</span></button><button class="ch-btn" data-audio="ep-audio-2" data-start="1990.0" data-end="2081.38" onclick="jumpTo('ep-audio-2', 1990.0, this)"><span class="ch-time">33:10</span><span class="ch-title">【本周国际风云复盘】爱沙尼亚关闭与俄罗斯全部公路口岸 俄方称其建造“新铁</span></button><button class="ch-btn" data-audio="ep-audio-2" data-start="2081.38" data-end="2179.95" onclick="jumpTo('ep-audio-2', 2081.38, this)"><span class="ch-time">34:41</span><span class="ch-title">【本周国际风云复盘】聚焦“中餐”申遗成功：中国饮食文化丰富多样，影响力遍</span></button><button class="ch-btn" data-audio="ep-audio-2" data-start="2179.95" data-end="2275.28" onclick="jumpTo('ep-audio-2', 2179.95, this)"><span class="ch-time">36:19</span><span class="ch-title">【本周国际风云复盘】亚洲开发银行批准5220万美元贷款支持柬埔寨医疗服务</span></button><button class="ch-btn" data-audio="ep-audio-2" data-start="2275.28" data-end="2383.3" onclick="jumpTo('ep-audio-2', 2275.28, this)"><span class="ch-time">37:55</span><span class="ch-title">【本周国际风云复盘】菲律宾第三季度新增4400例HIV感染病例 青年群体</span></button><button class="ch-btn" data-audio="ep-audio-2" data-start="2383.3" data-end="2441.01" onclick="jumpTo('ep-audio-2', 2383.3, this)"><span class="ch-time">39:43</span><span class="ch-title">【本周科技与AI前沿复盘】上海交警启用摄像头查处“使用辅助驾驶时双手脱离方向盘</span></button><button class="ch-btn" data-audio="ep-audio-2" data-start="2441.01" data-end="2538.8" onclick="jumpTo('ep-audio-2', 2441.01, this)"><span class="ch-time">40:41</span><span class="ch-title">【本周科技与AI前沿复盘】英伟达疑遭黑客入侵，INC Ransom 自称已窃取</span></button><button class="ch-btn" data-audio="ep-audio-2" data-start="2538.8" data-end="2635.4" onclick="jumpTo('ep-audio-2', 2538.8, this)"><span class="ch-time">42:18</span><span class="ch-title">【本周科技与AI前沿复盘】SK 海力士放弃 450 亿美元 Solidigm </span></button><button class="ch-btn" data-audio="ep-audio-2" data-start="2635.4" data-end="2746.41" onclick="jumpTo('ep-audio-2', 2635.4, this)"><span class="ch-time">43:55</span><span class="ch-title">【本周科技与AI前沿复盘】广汽充电网络布局已覆盖 31 省 242 城，自营充</span></button><button class="ch-btn" data-audio="ep-audio-2" data-start="2746.41" data-end="2819.0" onclick="jumpTo('ep-audio-2', 2746.41, this)"><span class="ch-time">45:46</span><span class="ch-title">【本周科技与AI前沿复盘】AMD 发布锐龙芯片组驱动 8.11.26.148</span></button><button class="ch-btn" data-audio="ep-audio-2" data-start="2819.0" data-end="2922.43" onclick="jumpTo('ep-audio-2', 2819.0, this)"><span class="ch-time">46:58</span><span class="ch-title">【本周科技与AI前沿复盘】影石 Snap 自拍屏全新套装 12 月 8 日上线</span></button><button class="ch-btn" data-audio="ep-audio-2" data-start="2922.43" data-end="3011.39" onclick="jumpTo('ep-audio-2', 2922.43, this)"><span class="ch-time">48:42</span><span class="ch-title">【本周科技与AI前沿复盘】JetBrains 宣布 2027 年 2 月 1 </span></button><button class="ch-btn" data-audio="ep-audio-2" data-start="3011.39" data-end="3110.64" onclick="jumpTo('ep-audio-2', 3011.39, this)"><span class="ch-time">50:11</span><span class="ch-title">【本周科技与AI前沿复盘】Counterpoint：长江存储 NAND 闪存比</span></button><button class="ch-btn" data-audio="ep-audio-2" data-start="3110.64" data-end="3211.8" onclick="jumpTo('ep-audio-2', 3110.64, this)"><span class="ch-time">51:50</span><span class="ch-title">【本周科技与AI前沿复盘】美国多家银行被曝隐私泄露：有人尚未走完开户流程，个人</span></button><button class="ch-btn" data-audio="ep-audio-2" data-start="3211.8" data-end="3306.77" onclick="jumpTo('ep-audio-2', 3211.8, this)"><span class="ch-time">53:31</span><span class="ch-title">【本周科技与AI前沿复盘】台积电代工价格涨超 5 倍：英伟达 RTX 5050</span></button><button class="ch-btn" data-audio="ep-audio-2" data-start="3306.77" data-end="3415.13" onclick="jumpTo('ep-audio-2', 3306.77, this)"><span class="ch-time">55:06</span><span class="ch-title">【本周科技与AI前沿复盘】深蓝航天雷霆 RS 发动机单机累计热试车突破 130</span></button><button class="ch-btn" data-audio="ep-audio-2" data-start="3415.13" data-end="3535.86" onclick="jumpTo('ep-audio-2', 3415.13, this)"><span class="ch-time">56:55</span><span class="ch-title">【本周科技与AI前沿复盘】马斯克谈特斯拉 Cybercab 推广难题：乘客会在</span></button></div>
+        </section>
+        
+        <section class="card">
+          <div class="ep-header">
+            <img class="cover" src="cover_sunny.jpg" alt="封面">
+            <div class="ep-meta">
+              <span class="badge">SPECIAL · 13:00</span>
+              <h2>热点专题报道 | 2026-12-04 聚焦「当地时间」</h2>
+              <p class="desc">行途热点专题深度报道：围绕「当地时间」整合多方资讯，深度拆解前因后果与现实影响。</p>
+              <p class="sub">主播语音：zh-CN-XiaoxiaoNeural · 日期：2026-12-04</p>
+            </div>
+          </div>
+          <audio id="ep-audio-3" controls preload="auto" src="episodes/2026-12-04_special.mp3"></audio>
+          <div class="chapters-label">CarPlay 章节导航（点击任意新闻直接跳转）</div>
+          <div class="chapters-grid"><button class="ch-btn" data-audio="ep-audio-3" data-start="0.0" data-end="48.17" onclick="jumpTo('ep-audio-3', 0.0, this)"><span class="ch-time">00:00</span><span class="ch-title">开场与今日提要</span></button><button class="ch-btn" data-audio="ep-audio-3" data-start="48.17" data-end="160.59" onclick="jumpTo('ep-audio-3', 48.17, this)"><span class="ch-time">00:48</span><span class="ch-title">【事件脉络与核心现场】世界气象组织：有记录以来最强厄尔尼诺预计持续至202</span></button><button class="ch-btn" data-audio="ep-audio-3" data-start="160.59" data-end="251.43" onclick="jumpTo('ep-audio-3', 160.59, this)"><span class="ch-time">02:40</span><span class="ch-title">【事件脉络与核心现场】爱沙尼亚关闭与俄罗斯全部公路口岸 俄方称其建造“新铁</span></button><button class="ch-btn" data-audio="ep-audio-3" data-start="251.43" data-end="339.72" onclick="jumpTo('ep-audio-3', 251.43, this)"><span class="ch-time">04:11</span><span class="ch-title">【事件脉络与核心现场】韩国前总理韩德洙因渎职罪一审被判3年</span></button><button class="ch-btn" data-audio="ep-audio-3" data-start="339.72" data-end="435.68" onclick="jumpTo('ep-audio-3', 339.72, this)"><span class="ch-time">05:39</span><span class="ch-title">【事件脉络与核心现场】尼日利亚中部多地发生武装袭击 至少52人死亡</span></button><button class="ch-btn" data-audio="ep-audio-3" data-start="435.68" data-end="507.16" onclick="jumpTo('ep-audio-3', 435.68, this)"><span class="ch-time">07:15</span><span class="ch-title">【多维关联与深层影响】特朗普是否签涉爱泼斯坦新法案？美媒：白宫拒绝透露</span></button><button class="ch-btn" data-audio="ep-audio-3" data-start="507.16" data-end="574.08" onclick="jumpTo('ep-audio-3', 507.16, this)"><span class="ch-time">08:27</span><span class="ch-title">【多维关联与深层影响】高市早苗账号致歉承认此前帖文配图未经授权，遭日本民众</span></button><button class="ch-btn" data-audio="ep-audio-3" data-start="574.08" data-end="668.42" onclick="jumpTo('ep-audio-3', 574.08, this)"><span class="ch-time">09:34</span><span class="ch-title">【多维关联与深层影响】美最大运营商 Verizon 扩大 5G 覆盖，纽约</span></button><button class="ch-btn" data-audio="ep-audio-3" data-start="668.42" data-end="780.25" onclick="jumpTo('ep-audio-3', 668.42, this)"><span class="ch-time">11:08</span><span class="ch-title">【多维关联与深层影响】前 NASA 承包商盗窃美国月球车车轮，还试图以 2</span></button></div>
+        </section>
+        
+        <section class="card">
+          <div class="ep-header">
+            <img class="cover" src="cover_sunny.jpg" alt="封面">
+            <div class="ep-meta">
+              <span class="badge">DAILY · 16:48</span>
+              <h2>行途新闻早报 | 2026-12-04 9部门联合部署“人工智能+城市治</h2>
+              <p class="desc">每日十五分钟行途新闻广播：涵盖国内要闻、国际风云与科技人工智能前沿动态。</p>
+              <p class="sub">主播语音：zh-CN-XiaoxiaoNeural · 日期：2026-12-04</p>
+            </div>
+          </div>
+          <audio id="ep-audio-4" controls preload="auto" src="episodes/2026-12-04_daily.mp3"></audio>
+          <div class="chapters-label">CarPlay 章节导航（点击任意新闻直接跳转）</div>
+          <div class="chapters-grid"><button class="ch-btn" data-audio="ep-audio-4" data-start="0.0" data-end="61.72" onclick="jumpTo('ep-audio-4', 0.0, this)"><span class="ch-time">00:00</span><span class="ch-title">开场与今日提要</span></button><button class="ch-btn" data-audio="ep-audio-4" data-start="61.72" data-end="96.98" onclick="jumpTo('ep-audio-4', 61.72, this)"><span class="ch-time">01:01</span><span class="ch-title">【国内要闻】9部门联合部署“人工智能+城市治理”行动 “城市治理</span></button><button class="ch-btn" data-audio="ep-audio-4" data-start="96.98" data-end="171.24" onclick="jumpTo('ep-audio-4', 96.98, this)"><span class="ch-time">01:36</span><span class="ch-title">【国内要闻】五位农业农村领域代表共话科技兴农强农</span></button><button class="ch-btn" data-audio="ep-audio-4" data-start="171.24" data-end="244.38" onclick="jumpTo('ep-audio-4', 171.24, this)"><span class="ch-time">02:51</span><span class="ch-title">【国内要闻】学者谈西藏阿里考古：拓宽中华文明探源研究视野</span></button><button class="ch-btn" data-audio="ep-audio-4" data-start="244.38" data-end="314.38" onclick="jumpTo('ep-audio-4', 244.38, this)"><span class="ch-time">04:04</span><span class="ch-title">【国内要闻】广西公立医院改革全域提质 梧州示范项目带动就医负担稳</span></button><button class="ch-btn" data-audio="ep-audio-4" data-start="314.38" data-end="396.38" onclick="jumpTo('ep-audio-4', 314.38, this)"><span class="ch-time">05:14</span><span class="ch-title">【国内要闻】通讯丨中老铁路5周年：回家路短了，看世界的路通了</span></button><button class="ch-btn" data-audio="ep-audio-4" data-start="396.38" data-end="452.4" onclick="jumpTo('ep-audio-4', 396.38, this)"><span class="ch-time">06:36</span><span class="ch-title">【国际风云】第十一届世界潮商大会在柬埔寨举行</span></button><button class="ch-btn" data-audio="ep-audio-4" data-start="452.4" data-end="528.08" onclick="jumpTo('ep-audio-4', 452.4, this)"><span class="ch-time">07:32</span><span class="ch-title">【国际风云】英国提前迎来季节性流感潮 住院患者升至近年同期高位</span></button><button class="ch-btn" data-audio="ep-audio-4" data-start="528.08" data-end="605.43" onclick="jumpTo('ep-audio-4', 528.08, this)"><span class="ch-time">08:48</span><span class="ch-title">【国际风云】日本民众集会反对政府“再军事化”动向</span></button><button class="ch-btn" data-audio="ep-audio-4" data-start="605.43" data-end="681.41" onclick="jumpTo('ep-audio-4', 605.43, this)"><span class="ch-time">10:05</span><span class="ch-title">【国际风云】日本即将在北海道部署远程导弹</span></button><button class="ch-btn" data-audio="ep-audio-4" data-start="681.41" data-end="752.27" onclick="jumpTo('ep-audio-4', 681.41, this)"><span class="ch-time">11:21</span><span class="ch-title">【国际风云】沙特一海军营地发生意外事故 多名叙利亚军官身亡</span></button><button class="ch-btn" data-audio="ep-audio-4" data-start="752.27" data-end="796.69" onclick="jumpTo('ep-audio-4', 752.27, this)"><span class="ch-time">12:32</span><span class="ch-title">【科技与AI前沿】英特尔发布 Arc Pro B65 Super 工作</span></button><button class="ch-btn" data-audio="ep-audio-4" data-start="796.69" data-end="860.99" onclick="jumpTo('ep-audio-4', 796.69, this)"><span class="ch-time">13:16</span><span class="ch-title">【科技与AI前沿】绿联 NAS 私有云官宣接入华为鸿蒙生态，适配 Ha</span></button><button class="ch-btn" data-audio="ep-audio-4" data-start="860.99" data-end="909.68" onclick="jumpTo('ep-audio-4', 860.99, this)"><span class="ch-time">14:20</span><span class="ch-title">【科技与AI前沿】单次充电跑了 1002.98 公里，Lucid Gr</span></button><button class="ch-btn" data-audio="ep-audio-4" data-start="909.68" data-end="959.54" onclick="jumpTo('ep-audio-4', 909.68, this)"><span class="ch-time">15:09</span><span class="ch-title">【科技与AI前沿】欧盟指控 Meta 未能有效打击诈骗广告，涉嫌违反《</span></button><button class="ch-btn" data-audio="ep-audio-4" data-start="959.54" data-end="1008.0" onclick="jumpTo('ep-audio-4', 959.54, this)"><span class="ch-time">15:59</span><span class="ch-title">【科技与AI前沿】华为 WATCH 6 系列智能手表推 Harmony</span></button></div>
+        </section>
+        
+        <section class="card">
+          <div class="ep-header">
+            <img class="cover" src="cover_sunny.jpg" alt="封面">
+            <div class="ep-meta">
+              <span class="badge">SPECIAL · 12:48</span>
+              <h2>热点专题报道 | 2026-12-03 聚焦「英伟达」</h2>
+              <p class="desc">行途热点专题深度报道：围绕「英伟达」整合多方资讯，深度拆解前因后果与现实影响。</p>
+              <p class="sub">主播语音：zh-CN-XiaoxiaoNeural · 日期：2026-12-03</p>
+            </div>
+          </div>
+          <audio id="ep-audio-5" controls preload="auto" src="episodes/2026-12-03_special.mp3"></audio>
+          <div class="chapters-label">CarPlay 章节导航（点击任意新闻直接跳转）</div>
+          <div class="chapters-grid"><button class="ch-btn" data-audio="ep-audio-5" data-start="0.0" data-end="47.51" onclick="jumpTo('ep-audio-5', 0.0, this)"><span class="ch-time">00:00</span><span class="ch-title">开场与今日提要</span></button><button class="ch-btn" data-audio="ep-audio-5" data-start="47.51" data-end="154.44" onclick="jumpTo('ep-audio-5', 47.51, this)"><span class="ch-time">00:47</span><span class="ch-title">【事件脉络与核心现场】英伟达发现 Groq 3 LPX 意外适合量子计算</span></button><button class="ch-btn" data-audio="ep-audio-5" data-start="154.44" data-end="259.88" onclick="jumpTo('ep-audio-5', 154.44, this)"><span class="ch-time">02:34</span><span class="ch-title">【事件脉络与核心现场】英伟达联合供应链伙伴扩大美国制造：计划在美生产 50</span></button><button class="ch-btn" data-audio="ep-audio-5" data-start="259.88" data-end="362.81" onclick="jumpTo('ep-audio-5', 259.88, this)"><span class="ch-time">04:19</span><span class="ch-title">【事件脉络与核心现场】英伟达推出 GeoNeMo 地理空间开源工具包，利用</span></button><button class="ch-btn" data-audio="ep-audio-5" data-start="362.81" data-end="472.28" onclick="jumpTo('ep-audio-5', 362.81, this)"><span class="ch-time">06:02</span><span class="ch-title">【事件脉络与核心现场】助力 AI 管控：英伟达推出 Model Risk </span></button><button class="ch-btn" data-audio="ep-audio-5" data-start="472.28" data-end="568.19" onclick="jumpTo('ep-audio-5', 472.28, this)"><span class="ch-time">07:52</span><span class="ch-title">【多维关联与深层影响】英伟达下一代 GeForce RTX 60“Rubi</span></button><button class="ch-btn" data-audio="ep-audio-5" data-start="568.19" data-end="643.73" onclick="jumpTo('ep-audio-5', 568.19, this)"><span class="ch-time">09:28</span><span class="ch-title">【多维关联与深层影响】图书作者指控英伟达做种盗版电子书</span></button><button class="ch-btn" data-audio="ep-audio-5" data-start="643.73" data-end="711.97" onclick="jumpTo('ep-audio-5', 643.73, this)"><span class="ch-time">10:43</span><span class="ch-title">【多维关联与深层影响】B 站网友发现技嘉应用导致游戏性能下降，技嘉已解雇开</span></button><button class="ch-btn" data-audio="ep-audio-5" data-start="711.97" data-end="768.4" onclick="jumpTo('ep-audio-5', 711.97, this)"><span class="ch-time">11:51</span><span class="ch-title">【多维关联与深层影响】对华芯片走私警报频发，英伟达多次无视危险信号</span></button></div>
+        </section>
+        
+        <section class="card">
+          <div class="ep-header">
+            <img class="cover" src="cover_sunny.jpg" alt="封面">
+            <div class="ep-meta">
+              <span class="badge">DAILY · 17:44</span>
+              <h2>行途新闻早报 | 2026-12-03 《二十大以来重要文献选编》中册主</h2>
+              <p class="desc">每日十五分钟行途新闻广播：涵盖国内要闻、国际风云与科技人工智能前沿动态。</p>
+              <p class="sub">主播语音：zh-CN-XiaoxiaoNeural · 日期：2026-12-03</p>
+            </div>
+          </div>
+          <audio id="ep-audio-6" controls preload="auto" src="episodes/2026-12-03_daily.mp3"></audio>
+          <div class="chapters-label">CarPlay 章节导航（点击任意新闻直接跳转）</div>
+          <div class="chapters-grid"><button class="ch-btn" data-audio="ep-audio-6" data-start="0.0" data-end="63.52" onclick="jumpTo('ep-audio-6', 0.0, this)"><span class="ch-time">00:00</span><span class="ch-title">开场与今日提要</span></button><button class="ch-btn" data-audio="ep-audio-6" data-start="63.52" data-end="130.91" onclick="jumpTo('ep-audio-6', 63.52, this)"><span class="ch-time">01:03</span><span class="ch-title">【国内要闻】《二十大以来重要文献选编》中册主要篇目介绍</span></button><button class="ch-btn" data-audio="ep-audio-6" data-start="130.91" data-end="191.27" onclick="jumpTo('ep-audio-6', 130.91, this)"><span class="ch-time">02:10</span><span class="ch-title">【国内要闻】云南以支持腾冲科学家论坛成果落地为导向，推动科技强省</span></button><button class="ch-btn" data-audio="ep-audio-6" data-start="191.27" data-end="269.32" onclick="jumpTo('ep-audio-6', 191.27, this)"><span class="ch-time">03:11</span><span class="ch-title">【国内要闻】王小洪分别会见出席国际刑警组织第94届全体大会的外方</span></button><button class="ch-btn" data-audio="ep-audio-6" data-start="269.32" data-end="345.55" onclick="jumpTo('ep-audio-6', 269.32, this)"><span class="ch-time">04:29</span><span class="ch-title">【国内要闻】市场监管总局通报2026年第三季度全国食品安全监督抽</span></button><button class="ch-btn" data-audio="ep-audio-6" data-start="345.55" data-end="424.54" onclick="jumpTo('ep-audio-6', 345.55, this)"><span class="ch-time">05:45</span><span class="ch-title">【国内要闻】厦门市公安局通报：台胞抵达口岸最快3分钟领证</span></button><button class="ch-btn" data-audio="ep-audio-6" data-start="424.54" data-end="492.34" onclick="jumpTo('ep-audio-6', 424.54, this)"><span class="ch-time">07:04</span><span class="ch-title">【国际风云】用镜头给认知投毒，洗不白罪恶历史｜新漫评</span></button><button class="ch-btn" data-audio="ep-audio-6" data-start="492.34" data-end="547.69" onclick="jumpTo('ep-audio-6', 492.34, this)"><span class="ch-time">08:12</span><span class="ch-title">【国际风云】世界气象组织：有记录以来最强厄尔尼诺预计持续至202</span></button><button class="ch-btn" data-audio="ep-audio-6" data-start="547.69" data-end="621.62" onclick="jumpTo('ep-audio-6', 547.69, this)"><span class="ch-time">09:07</span><span class="ch-title">【国际风云】亚洲开发银行批准5220万美元贷款支持柬埔寨医疗服务</span></button><button class="ch-btn" data-audio="ep-audio-6" data-start="621.62" data-end="687.62" onclick="jumpTo('ep-audio-6', 621.62, this)"><span class="ch-time">10:21</span><span class="ch-title">【国际风云】海地最大公立医院重新开放 此前两次重启均遭暴力袭击</span></button><button class="ch-btn" data-audio="ep-audio-6" data-start="687.62" data-end="759.23" onclick="jumpTo('ep-audio-6', 687.62, this)"><span class="ch-time">11:27</span><span class="ch-title">【国际风云】韩国前第一夫人金建希涉嫌“卖官鬻爵”案被判有期徒刑5</span></button><button class="ch-btn" data-audio="ep-audio-6" data-start="759.23" data-end="808.49" onclick="jumpTo('ep-audio-6', 759.23, this)"><span class="ch-time">12:39</span><span class="ch-title">【科技与AI前沿】全球最轻的大口径机枪：我国 CS / LM23 型 </span></button><button class="ch-btn" data-audio="ep-audio-6" data-start="808.49" data-end="870.2" onclick="jumpTo('ep-audio-6', 808.49, this)"><span class="ch-time">13:28</span><span class="ch-title">【科技与AI前沿】蔚来澄清“有人在旁烧纸，车子自己逃离”：还没解锁这一</span></button><button class="ch-btn" data-audio="ep-audio-6" data-start="870.2" data-end="929.61" onclick="jumpTo('ep-audio-6', 870.2, this)"><span class="ch-time">14:30</span><span class="ch-title">【科技与AI前沿】WPS 官宣适配 PICO Space Pro 头显</span></button><button class="ch-btn" data-audio="ep-audio-6" data-start="929.61" data-end="984.8" onclick="jumpTo('ep-audio-6', 929.61, this)"><span class="ch-time">15:29</span><span class="ch-title">【科技与AI前沿】全自动无人驾驶地铁加速普及：全国 25 城累计开通 </span></button><button class="ch-btn" data-audio="ep-audio-6" data-start="984.8" data-end="1064.48" onclick="jumpTo('ep-audio-6', 984.8, this)"><span class="ch-time">16:24</span><span class="ch-title">【科技与AI前沿】小米预告 AI 眼镜旗舰新品，预计近期发布</span></button></div>
+        </section>
+        
+        <section class="card">
+          <div class="ep-header">
+            <img class="cover" src="cover_sunny.jpg" alt="封面">
+            <div class="ep-meta">
+              <span class="badge">DAILY · 17:39</span>
+              <h2>行途新闻早报 | 2026-12-02 专家：中国非遗保护正从单向展示转</h2>
+              <p class="desc">每日十五分钟行途新闻广播：涵盖国内要闻、国际风云与科技人工智能前沿动态。</p>
+              <p class="sub">主播语音：zh-CN-XiaoxiaoNeural · 日期：2026-12-02</p>
+            </div>
+          </div>
+          <audio id="ep-audio-7" controls preload="auto" src="episodes/2026-12-02_daily.mp3"></audio>
+          <div class="chapters-label">CarPlay 章节导航（点击任意新闻直接跳转）</div>
+          <div class="chapters-grid"><button class="ch-btn" data-audio="ep-audio-7" data-start="0.0" data-end="62.81" onclick="jumpTo('ep-audio-7', 0.0, this)"><span class="ch-time">00:00</span><span class="ch-title">开场与今日提要</span></button><button class="ch-btn" data-audio="ep-audio-7" data-start="62.81" data-end="131.25" onclick="jumpTo('ep-audio-7', 62.81, this)"><span class="ch-time">01:02</span><span class="ch-title">【国内要闻】专家：中国非遗保护正从单向展示转向整体叙事</span></button><button class="ch-btn" data-audio="ep-audio-7" data-start="131.25" data-end="198.43" onclick="jumpTo('ep-audio-7', 131.25, this)"><span class="ch-time">02:11</span><span class="ch-title">【国内要闻】“愿与中国伙伴积极合作”成中国—中亚合作论坛高频用语</span></button><button class="ch-btn" data-audio="ep-audio-7" data-start="198.43" data-end="271.62" onclick="jumpTo('ep-audio-7', 198.43, this)"><span class="ch-time">03:18</span><span class="ch-title">【国内要闻】国际原子能机构副总干事：中国核技术产业链为全球提供协</span></button><button class="ch-btn" data-audio="ep-audio-7" data-start="271.62" data-end="329.0" onclick="jumpTo('ep-audio-7', 271.62, this)"><span class="ch-time">04:31</span><span class="ch-title">【国内要闻】《第十三届中国—中亚合作论坛（南京）倡议》发布</span></button><button class="ch-btn" data-audio="ep-audio-7" data-start="329.0" data-end="408.69" onclick="jumpTo('ep-audio-7', 329.0, this)"><span class="ch-time">05:28</span><span class="ch-title">【国内要闻】多国外交官点赞西藏发展：变革非同凡响 经验值得借鉴</span></button><button class="ch-btn" data-audio="ep-audio-7" data-start="408.69" data-end="470.29" onclick="jumpTo('ep-audio-7', 408.69, this)"><span class="ch-time">06:48</span><span class="ch-title">【国际风云】“2026中日观光交流会”在东京举办</span></button><button class="ch-btn" data-audio="ep-audio-7" data-start="470.29" data-end="548.17" onclick="jumpTo('ep-audio-7', 470.29, this)"><span class="ch-time">07:50</span><span class="ch-title">【国际风云】菲律宾第三季度新增4400例HIV感染病例 青年群体</span></button><button class="ch-btn" data-audio="ep-audio-7" data-start="548.17" data-end="609.7" onclick="jumpTo('ep-audio-7', 548.17, this)"><span class="ch-time">09:08</span><span class="ch-title">【国际风云】尼日利亚中部多地发生武装袭击 至少52人死亡</span></button><button class="ch-btn" data-audio="ep-audio-7" data-start="609.7" data-end="685.17" onclick="jumpTo('ep-audio-7', 609.7, this)"><span class="ch-time">10:09</span><span class="ch-title">【国际风云】美国众议院通过法案 要求强制公开更多爱泼斯坦案文件</span></button><button class="ch-btn" data-audio="ep-audio-7" data-start="685.17" data-end="749.82" onclick="jumpTo('ep-audio-7', 685.17, this)"><span class="ch-time">11:25</span><span class="ch-title">【国际风云】马斯克回应外星人是否存在</span></button><button class="ch-btn" data-audio="ep-audio-7" data-start="749.82" data-end="804.21" onclick="jumpTo('ep-audio-7', 749.82, this)"><span class="ch-time">12:29</span><span class="ch-title">【科技与AI前沿】Spotify 2026 年度听歌报告上线：新增全球</span></button><button class="ch-btn" data-audio="ep-audio-7" data-start="804.21" data-end="867.51" onclick="jumpTo('ep-audio-7', 804.21, this)"><span class="ch-time">13:24</span><span class="ch-title">【科技与AI前沿】香港八达通遭网络攻击：约 60 万项收款人资料及 7</span></button><button class="ch-btn" data-audio="ep-audio-7" data-start="867.51" data-end="921.26" onclick="jumpTo('ep-audio-7', 867.51, this)"><span class="ch-time">14:27</span><span class="ch-title">【科技与AI前沿】苹果为 Beats 360 耳机推送 4A306 固</span></button><button class="ch-btn" data-audio="ep-audio-7" data-start="921.26" data-end="978.82" onclick="jumpTo('ep-audio-7', 921.26, this)"><span class="ch-time">15:21</span><span class="ch-title">【科技与AI前沿】余承东：至今，鸿蒙已覆盖华为全系列终端产品，成为全球</span></button><button class="ch-btn" data-audio="ep-audio-7" data-start="978.82" data-end="1058.66" onclick="jumpTo('ep-audio-7', 978.82, this)"><span class="ch-time">16:18</span><span class="ch-title">【科技与AI前沿】小米米家空调「数字抽真空」服务官宣走向海外：首站泰国</span></button></div>
+        </section>
+        
+        <section class="card">
+          <div class="ep-header">
+            <img class="cover" src="cover_sunny.jpg" alt="封面">
+            <div class="ep-meta">
+              <span class="badge">DAILY · 17:45</span>
+              <h2>行途新闻早报 | 2026-12-01 中国空间站第十一批科学实验样品返</h2>
+              <p class="desc">每日十五分钟行途新闻广播：涵盖国内要闻、国际风云与科技人工智能前沿动态。</p>
+              <p class="sub">主播语音：zh-CN-XiaoxiaoNeural · 日期：2026-12-01</p>
+            </div>
+          </div>
+          <audio id="ep-audio-8" controls preload="auto" src="episodes/2026-12-01_daily.mp3"></audio>
+          <div class="chapters-label">CarPlay 章节导航（点击任意新闻直接跳转）</div>
+          <div class="chapters-grid"><button class="ch-btn" data-audio="ep-audio-8" data-start="0.0" data-end="66.6" onclick="jumpTo('ep-audio-8', 0.0, this)"><span class="ch-time">00:00</span><span class="ch-title">开场与今日提要</span></button><button class="ch-btn" data-audio="ep-audio-8" data-start="66.6" data-end="133.51" onclick="jumpTo('ep-audio-8', 66.6, this)"><span class="ch-time">01:06</span><span class="ch-title">【国内要闻】中国空间站第十一批科学实验样品返回 中巴合作蓝藻等交</span></button><button class="ch-btn" data-audio="ep-audio-8" data-start="133.51" data-end="184.99" onclick="jumpTo('ep-audio-8', 133.51, this)"><span class="ch-time">02:13</span><span class="ch-title">【国内要闻】12月1日起 一批国家标准将实施</span></button><button class="ch-btn" data-audio="ep-audio-8" data-start="184.99" data-end="240.91" onclick="jumpTo('ep-audio-8', 184.99, this)"><span class="ch-time">03:04</span><span class="ch-title">【国内要闻】中共中央举行纪念朱德同志诞辰140周年座谈会 习近平</span></button><button class="ch-btn" data-audio="ep-audio-8" data-start="240.91" data-end="316.89" onclick="jumpTo('ep-audio-8', 240.91, this)"><span class="ch-time">04:00</span><span class="ch-title">【国内要闻】外交部：单方面免签政策常见问题解答</span></button><button class="ch-btn" data-audio="ep-audio-8" data-start="316.89" data-end="405.08" onclick="jumpTo('ep-audio-8', 316.89, this)"><span class="ch-time">05:16</span><span class="ch-title">【国内要闻】中方将对49国单方面免签政策延期至2028年底 名单</span></button><button class="ch-btn" data-audio="ep-audio-8" data-start="405.08" data-end="460.69" onclick="jumpTo('ep-audio-8', 405.08, this)"><span class="ch-time">06:45</span><span class="ch-title">【国际风云】阿联酋驻华大使馆举行国庆招待会 寄望阿中合作“乘势而</span></button><button class="ch-btn" data-audio="ep-audio-8" data-start="460.69" data-end="537.23" onclick="jumpTo('ep-audio-8', 460.69, this)"><span class="ch-time">07:40</span><span class="ch-title">【国际风云】聚焦“中餐”申遗成功：中国饮食文化丰富多样，影响力遍</span></button><button class="ch-btn" data-audio="ep-audio-8" data-start="537.23" data-end="591.86" onclick="jumpTo('ep-audio-8', 537.23, this)"><span class="ch-time">08:57</span><span class="ch-title">【国际风云】爱沙尼亚关闭与俄罗斯全部公路口岸 俄方称其建造“新铁</span></button><button class="ch-btn" data-audio="ep-audio-8" data-start="591.86" data-end="657.17" onclick="jumpTo('ep-audio-8', 591.86, this)"><span class="ch-time">09:51</span><span class="ch-title">【国际风云】巴西各界人士期待巴中经贸合作迈上新台阶</span></button><button class="ch-btn" data-audio="ep-audio-8" data-start="657.17" data-end="718.45" onclick="jumpTo('ep-audio-8', 657.17, this)"><span class="ch-time">10:57</span><span class="ch-title">【国际风云】全球媒体聚焦 | 巴基斯坦航天员历史性太空之旅“成果</span></button><button class="ch-btn" data-audio="ep-audio-8" data-start="718.45" data-end="774.42" onclick="jumpTo('ep-audio-8', 718.45, this)"><span class="ch-time">11:58</span><span class="ch-title">【科技与AI前沿】上海交警启用摄像头查处“使用辅助驾驶时双手脱离方向盘</span></button><button class="ch-btn" data-audio="ep-audio-8" data-start="774.42" data-end="844.61" onclick="jumpTo('ep-audio-8', 774.42, this)"><span class="ch-time">12:54</span><span class="ch-title">【科技与AI前沿】蔚来 2026 年三季度营收 339.6 亿元同比增</span></button><button class="ch-btn" data-audio="ep-audio-8" data-start="844.61" data-end="914.19" onclick="jumpTo('ep-audio-8', 844.61, this)"><span class="ch-time">14:04</span><span class="ch-title">【科技与AI前沿】英伟达发现 Groq 3 LPX 意外适合量子计算</span></button><button class="ch-btn" data-audio="ep-audio-8" data-start="914.19" data-end="977.56" onclick="jumpTo('ep-audio-8', 914.19, this)"><span class="ch-time">15:14</span><span class="ch-title">【科技与AI前沿】转转就“低价回收 RTX 5090 显卡”、频繁在B</span></button><button class="ch-btn" data-audio="ep-audio-8" data-start="977.56" data-end="1065.13" onclick="jumpTo('ep-audio-8', 977.56, this)"><span class="ch-time">16:17</span><span class="ch-title">【科技与AI前沿】英伟达联合供应链伙伴扩大美国制造：计划在美生产 50</span></button></div>
+        </section>
+        
+        <section class="card">
+          <div class="ep-header">
+            <img class="cover" src="cover_sunny.jpg" alt="封面">
+            <div class="ep-meta">
+              <span class="badge">DAILY · 15:05</span>
+              <h2>行途新闻早报 | 2026-11-30 王沪宁主持召开全国政协主席会议</h2>
+              <p class="desc">每日十五分钟行途新闻广播：涵盖国内要闻、国际风云与科技人工智能前沿动态。</p>
+              <p class="sub">主播语音：zh-CN-XiaoxiaoNeural · 日期：2026-11-30</p>
+            </div>
+          </div>
+          <audio id="ep-audio-9" controls preload="auto" src="episodes/2026-11-30_daily.mp3"></audio>
+          <div class="chapters-label">CarPlay 章节导航（点击任意新闻直接跳转）</div>
+          <div class="chapters-grid"><button class="ch-btn" data-audio="ep-audio-9" data-start="0.0" data-end="62.09" onclick="jumpTo('ep-audio-9', 0.0, this)"><span class="ch-time">00:00</span><span class="ch-title">开场与今日提要</span></button><button class="ch-btn" data-audio="ep-audio-9" data-start="62.09" data-end="81.26" onclick="jumpTo('ep-audio-9', 62.09, this)"><span class="ch-time">01:02</span><span class="ch-title">【国内要闻】王沪宁主持召开全国政协主席会议</span></button><button class="ch-btn" data-audio="ep-audio-9" data-start="81.26" data-end="115.71" onclick="jumpTo('ep-audio-9', 81.26, this)"><span class="ch-time">01:21</span><span class="ch-title">【国内要闻】蓝皮书：中国科技期刊近十年来国际认可度显著提高</span></button><button class="ch-btn" data-audio="ep-audio-9" data-start="115.71" data-end="159.75" onclick="jumpTo('ep-audio-9', 115.71, this)"><span class="ch-time">01:55</span><span class="ch-title">【国内要闻】国家市场监管总局：81批次产品不合格 涉学生文具等</span></button><button class="ch-btn" data-audio="ep-audio-9" data-start="159.75" data-end="224.05" onclick="jumpTo('ep-audio-9', 159.75, this)"><span class="ch-time">02:39</span><span class="ch-title">【国内要闻】打造社工、技能培训双实践基地 山东戒毒系统构建多元共</span></button><button class="ch-btn" data-audio="ep-audio-9" data-start="224.05" data-end="283.95" onclick="jumpTo('ep-audio-9', 224.05, this)"><span class="ch-time">03:44</span><span class="ch-title">【国内要闻】欧洲核子研究中心与中国合作机构签约 双方机制性对话重</span></button><button class="ch-btn" data-audio="ep-audio-9" data-start="283.95" data-end="331.9" onclick="jumpTo('ep-audio-9', 283.95, this)"><span class="ch-time">04:43</span><span class="ch-title">【国际风云】柏林中国文化中心举办2026年结业典礼</span></button><button class="ch-btn" data-audio="ep-audio-9" data-start="331.9" data-end="408.01" onclick="jumpTo('ep-audio-9', 331.9, this)"><span class="ch-time">05:31</span><span class="ch-title">【国际风云】韩国前总理韩德洙因渎职罪一审被判3年</span></button><button class="ch-btn" data-audio="ep-audio-9" data-start="408.01" data-end="476.17" onclick="jumpTo('ep-audio-9', 408.01, this)"><span class="ch-time">06:48</span><span class="ch-title">【国际风云】24小时发90条动态，马斯克集中发文批美国国际开发署</span></button><button class="ch-btn" data-audio="ep-audio-9" data-start="476.17" data-end="537.32" onclick="jumpTo('ep-audio-9', 476.17, this)"><span class="ch-time">07:56</span><span class="ch-title">【国际风云】调查显示日本2026年超2万种食品涨价</span></button><button class="ch-btn" data-audio="ep-audio-9" data-start="537.32" data-end="594.75" onclick="jumpTo('ep-audio-9', 537.32, this)"><span class="ch-time">08:57</span><span class="ch-title">【国际风云】印度总理莫迪：毒品成瘾已成印度青年面临的一大挑战</span></button><button class="ch-btn" data-audio="ep-audio-9" data-start="594.75" data-end="652.48" onclick="jumpTo('ep-audio-9', 594.75, this)"><span class="ch-time">09:54</span><span class="ch-title">【科技与AI前沿】零跑汽车声明：警惕冒充“召回通知”的诈骗短信</span></button><button class="ch-btn" data-audio="ep-audio-9" data-start="652.48" data-end="725.39" onclick="jumpTo('ep-audio-9', 652.48, this)"><span class="ch-time">10:52</span><span class="ch-title">【科技与AI前沿】我国发布伦理指引规范智能机器人研发，明确以人为本等 </span></button><button class="ch-btn" data-audio="ep-audio-9" data-start="725.39" data-end="783.29" onclick="jumpTo('ep-audio-9', 725.39, this)"><span class="ch-time">12:05</span><span class="ch-title">【科技与AI前沿】游戏《影之刃零》上线整一个月：制作人梁其伟发文致谢</span></button><button class="ch-btn" data-audio="ep-audio-9" data-start="783.29" data-end="815.63" onclick="jumpTo('ep-audio-9', 783.29, this)"><span class="ch-time">13:03</span><span class="ch-title">【科技与AI前沿】205 款游戏获批，国家新闻出版署公布 11 月国产</span></button><button class="ch-btn" data-audio="ep-audio-9" data-start="815.63" data-end="904.96" onclick="jumpTo('ep-audio-9', 815.63, this)"><span class="ch-time">13:35</span><span class="ch-title">【科技与AI前沿】消息称三星电子明年智能手机生产目标暂定为约 2.5 </span></button></div>
+        </section>
+        
+  </div>
+  <script>
+    function highlightChapter(audioId, currentTime) {
+      const btns = document.querySelectorAll('.ch-btn[data-audio="' + audioId + '"]');
+      btns.forEach(btn => {
+        const s = parseFloat(btn.dataset.start || '0');
+        const e = parseFloat(btn.dataset.end || '999999');
+        btn.classList.toggle('active', currentTime >= s - 0.15 && currentTime < e - 0.15);
+      });
+    }
+
+    function jumpTo(audioId, seconds, btnEl) {
+      const el = document.getElementById(audioId);
+      if (!el) return;
+      const doSeek = () => {
+        try {
+          el.currentTime = seconds;
+        } catch (e) {}
+        highlightChapter(audioId, seconds);
+        const p = el.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      };
+      if (el.readyState >= 1) {
+        doSeek();
+      } else {
+        el.addEventListener('loadedmetadata', doSeek, { once: true });
+        el.load();
+      }
+    }
+
+    document.querySelectorAll('audio[id^="ep-audio-"]').forEach(el => {
+      el.addEventListener('timeupdate', () => highlightChapter(el.id, el.currentTime));
+    });
+  </script>
+</body>
+</html>
