@@ -1,0 +1,59 @@
+{
+  "episode_id": "2026-12-03_special",
+  "show_type": "special",
+  "title": "热点专题报道 | 2026-12-03 聚焦「英伟达」",
+  "date_str": "2026-12-03",
+  "pub_iso": "2026-12-03T12:45:37.037346+00:00",
+  "description": "行途热点专题深度报道：围绕「英伟达」整合多方资讯，深度拆解前因后果与现实影响。",
+  "mp3_filename": "2026-12-03_special.mp3",
+  "duration_seconds": 768.4,
+  "file_size_bytes": 12693156,
+  "chapters": [
+    {
+      "title": "开场与今日提要",
+      "start_ms": 0,
+      "end_ms": 47511
+    },
+    {
+      "title": "【事件脉络与核心现场】英伟达发现 Groq 3 LPX 意外适合量子计算",
+      "start_ms": 47511,
+      "end_ms": 154437
+    },
+    {
+      "title": "【事件脉络与核心现场】英伟达联合供应链伙伴扩大美国制造：计划在美生产 50",
+      "start_ms": 154437,
+      "end_ms": 259881
+    },
+    {
+      "title": "【事件脉络与核心现场】英伟达推出 GeoNeMo 地理空间开源工具包，利用",
+      "start_ms": 259881,
+      "end_ms": 362815
+    },
+    {
+      "title": "【事件脉络与核心现场】助力 AI 管控：英伟达推出 Model Risk ",
+      "start_ms": 362815,
+      "end_ms": 472280
+    },
+    {
+      "title": "【多维关联与深层影响】英伟达下一代 GeForce RTX 60“Rubi",
+      "start_ms": 472280,
+      "end_ms": 568190
+    },
+    {
+      "title": "【多维关联与深层影响】图书作者指控英伟达做种盗版电子书",
+      "start_ms": 568190,
+      "end_ms": 643732
+    },
+    {
+      "title": "【多维关联与深层影响】B 站网友发现技嘉应用导致游戏性能下降，技嘉已解雇开",
+      "start_ms": 643732,
+      "end_ms": 711967
+    },
+    {
+      "title": "【多维关联与深层影响】对华芯片走私警报频发，英伟达多次无视危险信号",
+      "start_ms": 711967,
+      "end_ms": 768398
+    }
+  ],
+  "voice_used": "zh-CN-XiaoxiaoNeural"
+}
