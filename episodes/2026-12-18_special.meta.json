@@ -1,0 +1,59 @@
+{
+  "episode_id": "2026-12-18_special",
+  "show_type": "special",
+  "title": "热点专题报道 | 2026-12-18 聚焦「芯片」",
+  "date_str": "2026-12-18",
+  "pub_iso": "2026-12-17T16:08:33.071331+00:00",
+  "description": "行途热点专题深度报道：围绕「芯片」整合多方资讯，深度拆解前因后果与现实影响。",
+  "mp3_filename": "2026-12-18_special.mp3",
+  "duration_seconds": 789.99,
+  "file_size_bytes": 13038761,
+  "chapters": [
+    {
+      "title": "开场与今日提要",
+      "start_ms": 0,
+      "end_ms": 47017
+    },
+    {
+      "title": "【事件脉络与核心现场】涉案逾2亿美元：美国警方追回被盗英伟达芯片，逮捕两名",
+      "start_ms": 47017,
+      "end_ms": 108727
+    },
+    {
+      "title": "【事件脉络与核心现场】先进芯片没电也得歇菜：国家能源局预计 2030 年全",
+      "start_ms": 108727,
+      "end_ms": 214465
+    },
+    {
+      "title": "【事件脉络与核心现场】字节跳动 CEO 梁汝波谈视频生成模型算力：复用旧芯",
+      "start_ms": 214465,
+      "end_ms": 310851
+    },
+    {
+      "title": "【事件脉络与核心现场】甲骨文：提前交付 OpenAI 超级数据中心，预计 ",
+      "start_ms": 310851,
+      "end_ms": 407140
+    },
+    {
+      "title": "【多维关联与深层影响】SK 集团会长崔泰源驳斥 AI 泡沫论，预测存储芯片",
+      "start_ms": 407140,
+      "end_ms": 510520
+    },
+    {
+      "title": "【多维关联与深层影响】三星考虑向韩国 AI 芯片企业 Rebellions",
+      "start_ms": 510520,
+      "end_ms": 597850
+    },
+    {
+      "title": "【多维关联与深层影响】技嘉预热 Z990 Mini-ITX 主板：垂直 M",
+      "start_ms": 597850,
+      "end_ms": 691648
+    },
+    {
+      "title": "【多维关联与深层影响】传音推出 itel VistaTab 32 平板：1",
+      "start_ms": 691648,
+      "end_ms": 789988
+    }
+  ],
+  "voice_used": "zh-CN-XiaoxiaoNeural"
+}

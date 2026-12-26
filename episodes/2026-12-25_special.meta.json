@@ -1,0 +1,59 @@
+{
+  "episode_id": "2026-12-25_special",
+  "show_type": "special",
+  "title": "热点专题报道 | 2026-12-25 聚焦「ifanr」",
+  "date_str": "2026-12-25",
+  "pub_iso": "2026-12-24T16:26:55.252972+00:00",
+  "description": "行途热点专题深度报道：围绕「ifanr」整合多方资讯，深度拆解前因后果与现实影响。",
+  "mp3_filename": "2026-12-25_special.mp3",
+  "duration_seconds": 287.29,
+  "file_size_bytes": 4987522,
+  "chapters": [
+    {
+      "title": "开场与今日提要",
+      "start_ms": 0,
+      "end_ms": 47341
+    },
+    {
+      "title": "【事件脉络与核心现场】XCD 1,7/65E 评测：从哈苏新一代「镜皇」",
+      "start_ms": 47341,
+      "end_ms": 78794
+    },
+    {
+      "title": "【事件脉络与核心现场】刚刚，Claude Opus 5.6 掀桌反击！霸榜",
+      "start_ms": 78794,
+      "end_ms": 110879
+    },
+    {
+      "title": "【事件脉络与核心现场】Gemini 又上新了，人人可用的新模型再次刷新 A",
+      "start_ms": 110879,
+      "end_ms": 138742
+    },
+    {
+      "title": "【事件脉络与核心现场】揭榜｜爱范儿 2026 明日产品榜单 Tomorro",
+      "start_ms": 138742,
+      "end_ms": 176307
+    },
+    {
+      "title": "【多维关联与深层影响】AI 圈一夜未眠！GPT-Ada 新模型发布，奥特曼",
+      "start_ms": 176307,
+      "end_ms": 201806
+    },
+    {
+      "title": "【多维关联与深层影响】刚刚，ChatGPT「打电话」功能大升级，还「剧透」",
+      "start_ms": 201806,
+      "end_ms": 226334
+    },
+    {
+      "title": "【多维关联与深层影响】在眼睛上装一个「阳光闹钟」，我终于不用被刺耳的铃声吵",
+      "start_ms": 226334,
+      "end_ms": 250463
+    },
+    {
+      "title": "【多维关联与深层影响】使用 Claude 的最好方法就是卸载 Claude",
+      "start_ms": 250463,
+      "end_ms": 287290
+    }
+  ],
+  "voice_used": "zh-CN-XiaoxiaoNeural"
+}
